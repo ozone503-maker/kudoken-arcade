@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How to play · BIG ASS CLIFF JUMPAH</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Short videos from the crew: running, leaping at the edge, tricks, landing inside 15 degrees, cannonballs and tubers, the judges, the camera, saving and sharing your replay, and what each of the five judges looks for.">
+<style>
+:root{color-scheme:dark;--ink:#eaf6ff;--dim:#a9bfd2;--gold:#f4c44e}
+*{box-sizing:border-box}
+html,body{margin:0;background:linear-gradient(#1f6a52,#0d3a3c 40%,#061a1c);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100%}
+main{max-width:900px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+h1{font-family:Georgia,serif;font-style:italic;font-weight:500;font-size:38px;margin:0}
+header a{margin-left:auto;padding:10px 16px;border-radius:10px;background:linear-gradient(135deg,#bff3dc,#69cfa5);color:#062b22;font-weight:700;text-decoration:none;white-space:nowrap}
+p.lead{color:var(--dim);margin:2px 0 18px;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.t{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;background:#06182b;cursor:pointer;aspect-ratio:9/16;color:inherit;text-align:left}
+.t img{display:block;width:100%;height:100%;object-fit:cover}
+#pl{position:fixed;inset:0;background:rgba(1,10,12,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));z-index:5}
+#pl.on{display:flex}
+#pl video{max-width:100%;max-height:calc(100% - 64px);aspect-ratio:9/16;background:#000;border-radius:10px}
+#say{display:none;max-width:460px;width:100%;max-height:calc(100% - 64px);overflow:auto;background:#0c2a2c;border-radius:14px;padding:18px}
+#say img{width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:top;display:block;margin:0 auto 10px;box-shadow:0 0 0 3px var(--gold)}
+#say h2{margin:0 0 4px;text-align:center;font-size:22px}#say small{display:block;text-align:center;color:var(--dim);margin-bottom:12px}
+#say p{margin:0 0 10px;line-height:1.45}
+#pl .row{display:flex;gap:10px}
+#pl button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#164a46;color:var(--ink);font-weight:700;font-size:15px}
+</style></head>
+<body><main>
+<header><h1>How to play</h1><a href="/">Play cliff jumping</a></header>
+<p class="lead">Short videos from the crew. Tap one to watch.</p>
+<div class="grid" id="grid"></div>
+</main>
+<div id="pl"><video id="v" playsinline controls preload="none"></video><div id="say"><img id="sImg" alt=""><h2 id="sT"></h2><small>Video coming soon. Here's what the crew says:</small><div id="sTxt"></div></div><div class="row"><button id="prev">Back</button><button id="next">Next video</button><button id="x">Close</button></div></div>
+<script>
+// each video: file id, title, host, and the host's lines (shown as text until the video is in)
+const T=[
+ ["cliff-01-run", "Tap to run", "jason", "Jason", ["Tap to start running. The faster you tap, the faster you go.", "Your speed at the edge is your jump power. Watch the bar fill as you run.", "Stop tapping and you slow down, so keep it going all the way to the lip."]],
+ ["cliff-02-leap", "Bend and leap at the edge", "gavin", "Gavin", ["Press and hold to bend your knees. Let go to leap.", "The closer to the edge you let go, the better. Start holding about half a second before the lip.", "Let go too early and you come up short. Never let go and you run off the edge for half points."]],
+ ["cliff-03-tricks", "Tricks in the air", "jessie", "Jessie", ["In the air you get three moves, one at a time: off the lip, at the top, and on the way down.", "A flip is one full turn and stops on its own. A great leap gets you a fourth move.", "Finish every move before the water. A flip still turning when you hit is a neck breaker."]],
+ ["cliff-04-landing", "Line up and land", "rich", "Rich", ["The last moment before the water is for lining up. Tap any move and you straighten out.", "Within 15 degrees of straight up and down is clean. 15 to 30 is safe, but it scores low.", "Past 30 is a dud. A belly flop, back slap or neck breaker stings and costs you a heart."]],
+ ["cliff-05-cannonball", "Cannonballs and tubers", "4waze", "4Waze", ["Cannonball is the safe way in. Tap Tuck in that last moment, knees to your chest.", "Tubers and rafts float through the pool. Land a cannonball on one and it flips.", "Flipping one pays Kudoken. A raft pays more than a tube, and a harder hit pays more."]],
+ ["cliff-06-judges", "Five judges, out of 50", "ipo", "Ipo", ["Five judges, one thing each. Ten points apiece, for a total out of fifty.", "Erv judges technique, Dinny the show, Dia difficulty, Buffbot Bro creativity and ShockBot hype.", "Land it clean and hard moves add up to ten percent more. Your points turn into Kudoken."]],
+ ["cliff-07-camera", "Moving the camera", "jason", "Jason", ["Drag to swing the camera way out to either side. Pinch to zoom.", "Double tap to put it back.", "It watches from across the river, so you can see the jumper, the falls and the pool."]],
+ ["cliff-08-replay", "Save and share your replay", "dia", "Dia", ["After your jump, tap Watch replay to see the whole thing again, tricks, splash and all.", "Then tap Save or share. Your phone's share menu opens, so you can post it or save it to your phone.", "Send it to your friends and tell them: Beat my score? Come try!"]],
+ ["cliff-09-erv", "Erv judges technique", "erv", "Erv", ["I judge technique: your line into the water, head to feet.", "Within 15 degrees of straight up and down is clean. Inside 5 degrees and I give you a ten.", "Finish every move before the water. A move still going, or clipping the rock, costs you.", "Use the last moment to line up. Any move straightens you out."]],
+ ["cliff-10-dinny", "Dinny judges the show", "dinny", "Dinny", ["Dinny never talks. He holds up signs.", "EDGE! Leave right off the lip.", "POWER! Tap fast and run hard.", "SPLASH! Huge for a cannonball. NONE for a rip."]],
+ ["cliff-11-dia", "Dia judges difficulty", "dia", "Dia", ["I judge difficulty: how hard your finished moves are.", "Flips count most, then twists, then pike, starfish and the rest.", "Only moves you finish count. The tall spots need harder moves for a ten."]],
+ ["cliff-12-buffbot", "Buffbot Bro judges creativity", "buffbot", "Buffbot Bro", ["I judge creativity. Different kinds of moves, every jump.", "Every repeat costs you a fifth of my score.", "The big spots want three different moves. The small spots two. The rope swing, one."]],
+ ["cliff-13-shockbot", "ShockBot judges hype", "shockbot", "ShockBot", ["I judge hype! Power off the edge, big air and a full set of moves!", "Three moves gets the crowd going. A great leap gets you four!", "A cannonball? Big splash, low hype."]]
+];
+const g=document.getElementById('grid'),pl=document.getElementById('pl'),v=document.getElementById('v'),say=document.getElementById('say');let cur=-1;
+const base='/how-to-play/video/';
+T.forEach(([id,t],i)=>{const b=document.createElement('button');b.className='t';b.setAttribute('aria-label','Play '+t);
+  const im=document.createElement('img');im.src=base+id+'.jpg';im.alt=t;im.loading='lazy';im.decoding='async';b.append(im);b.onclick=()=>play(i);g.append(b)});
+function showText(){const[id,t,host,name,lines]=T[cur];v.style.display='none';say.style.display='block';document.getElementById('sImg').src='/art/'+host+'.jpg';document.getElementById('sT').textContent=t;
+  const box=document.getElementById('sTxt');box.innerHTML='';lines.forEach(l=>{const p=document.createElement('p');p.textContent=name+': '+l;box.append(p)})}
+function play(i){cur=(i+T.length)%T.length;const[id]=T[cur];pl.classList.add('on');say.style.display='none';v.style.display='block';v.poster=base+id+'.jpg';v.onerror=showText;v.src=base+id+'.mp4';v.play().catch(()=>{})}
+function stop(){v.pause();v.removeAttribute('src');v.load();pl.classList.remove('on')}
+document.getElementById('x').onclick=stop;document.getElementById('next').onclick=()=>play(cur+1);document.getElementById('prev').onclick=()=>play(cur-1);
+v.onended=()=>{if(cur<T.length-1)play(cur+1)};
+addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+</script>
+</body></html>
