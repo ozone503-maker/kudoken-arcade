@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KUDOKEN MACHINE — Sandbox v9</title>
+<style>
+  *{box-sizing:border-box} html,body{height:100%} body{margin:0;font-family:Arial,system-ui,sans-serif;background:#111;color:#111;overflow:hidden}
+  .wrap{max-width:430px;margin:0 auto;background:#FFE45E;padding:8px;height:100dvh;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  .wrap>*{flex-shrink:0} #board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  h1{margin:0;font-size:20px;text-align:center}
+  p.sub{margin:0 0 6px;text-align:center;font-weight:700;font-size:13px}
+  button{font-weight:900;border:3px solid #111;border-radius:12px;cursor:pointer;box-shadow:3px 3px 0 #111}
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+  .tray{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+  .tray button{flex:0 0 auto;min-width:84px;padding:10px 6px;font-size:14px;background:#fff}
+  .tray button.on{background:#FF6B35;color:#fff}
+  #banner{background:#111;color:#FFE45E;border-radius:10px;padding:7px;text-align:center;font-weight:900;font-size:14px;margin-bottom:6px}
+  .modes{display:flex;gap:6px;margin-bottom:6px}
+  .modes button{flex:1;padding:9px;font-size:14px;background:#fff}
+  .modes button.on{background:#111;color:#FFE45E}
+  .top{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .score{background:#fff;border:3px solid #111;border-radius:12px;padding:8px 10px;font-weight:900;font-size:14px}
+  #drop{background:#FFD700;font-size:16px;padding:9px 11px}
+  .small{padding:8px;font-size:12px;background:#fff}
+  canvas{display:block;background:#7ED6FF;border:4px solid #111;border-radius:16px;touch-action:none}
+  #panel{display:none;margin-top:10px;background:#fff;border:3px solid #111;border-radius:12px;padding:8px;text-align:center}
+  #panel.show{display:block}
+  #panel button{padding:9px 11px;margin:3px;font-size:13px}
+  .how{font-size:12px;line-height:1.45;margin-top:10px;background:#fff;border:2px dashed #111;border-radius:10px;padding:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🪙 KUDOKEN MACHINE</h1>
+  <p class="sub">Pick a part up top, tap the board to place it.</p>
+  <div class="tray" id="tray">
+    <button onclick="pickTool(this)" data-tool="ramp" class="on">📐 Ramp</button>
+    <button onclick="pickTool(this)" data-tool="wheel">🎡 Wheel</button>
+    <button onclick="pickTool(this)" data-tool="spring">〰️ Spring</button>
+    <button onclick="pickTool(this)" data-tool="fan">🌀 Fan</button>
+    <button onclick="pickTool(this)" data-tool="belt">➡ Belt</button>
+    <button onclick="pickTool(this)" data-tool="seesaw">⚖️ Seesaw</button>
+    <button onclick="pickTool(this)" data-tool="magnet">🧲 Magnet</button>
+    <button onclick="pickTool(this)" data-tool="crank">⚙️ Crank</button>
+    <button onclick="pickTool(this)" data-tool="lever">🔨 Lever</button>
+  </div>
+  <div id="banner">Placing: RAMP — tap the board to place it</div>
+  <div class="modes">
+    <button id="modeSandbox" class="on">😎 Sandbox</button>
+    <button id="modeChallenge">🔥 Challenge</button>
+  </div>
+  <div id="challengeInfo" style="display:none;background:#FF006E;color:#fff;border-radius:10px;padding:7px;text-align:center;font-weight:900;font-size:13px;margin-bottom:6px">Drops left: <span id="dropsLeft">5</span> | Parts: <span id="partsUsed">0</span>/8 | Streak: <span id="streakN">0</span> | 25s MOVE | ⚫ eats you</div>
+  <div class="modes">
+    <button id="modePlace" class="on">✏️ Place parts</button>
+    <button id="modeMove">✋ Move / Edit</button>
+  </div>
+  <div class="top">
+    <button id="drop">⬇ DROP KUDOKEN</button>
+    <div class="score">⭐ <span id="score">0</span> &nbsp; 🏀 <span id="caught">0</span> &nbsp; 💥 <span id="missed">0</span></div>
+  </div>
+  <div id="board"><canvas id="c" width="400" height="620"></canvas></div>
+  <div style="display:flex;gap:6px;margin-top:8px">
+    <button class="small" id="clearBalls" style="flex:1">Clear kudokens</button>
+    <button class="small" id="clearParts" style="flex:1">Clear machine</button>
+  </div>
+  <div id="panel">
+    <div id="panelName" style="font-weight:900;margin-bottom:4px">Selected part</div>
+    <button id="rotL">⟲ Rotate</button>
+    <button id="rotR">Rotate ⟳</button>
+    <button id="del" style="background:#ff4d4d;color:#fff">Delete</button>
+    <button id="done">Done</button>
+  </div>
+  <details style="font-size:11px;margin-top:6px"><summary>How to play</summary>Pick a part up top, tap the board. Switch to Move / Edit to drag, rotate, or delete. Pipe top-left. Bottom baskets: 10 / 5 / 5 / 10. Two high baskets: 25 each.</details>
+</div>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const W=400, H=620;
+let tool='ramp', mode='place', parts=[], balls=[], sparks=[], selected=null, dragging=null, dragOff={x:0,y:0};
+let caught=0, missed=0, score=0, floats=[];
+const baskets=[{cx:47,w:85,y1:540,y2:595,v:10,move:false},{cx:147,w:85,y1:540,y2:595,v:5,move:false},{cx:252,w:85,y1:540,y2:595,v:5,move:false},{cx:352,w:85,y1:540,y2:595,v:10,move:false},{cx:285,w:60,y1:225,y2:275,v:25,move:true,base:285},{cx:150,w:60,y1:325,y2:375,v:25,move:true,base:150}];
+function basketBox(bk){ return {x1:bk.cx-bk.w/2, x2:bk.cx+bk.w/2, y1:bk.y1, y2:bk.y2, v:bk.v}; }
+let gameMode='sandbox', dropsLeft=5, streak=0, roundOver=false, tick=0;
+const hazard={x:210,y:440,r:28};
+const walls=[{x1:0,y1:470,x2:130,y2:470},{x1:270,y1:360,x2:400,y2:360}];
+function updateChallengeUI(){
+  const el=document.getElementById('dropsLeft'); if(el) el.textContent=dropsLeft;
+  const pu=document.getElementById('partsUsed'); if(pu) pu.textContent=parts.length;
+  const st=document.getElementById('streakN'); if(st) st.textContent=streak;
+}
+function resetChallenge(){
+  dropsLeft=5; streak=0; score=0; caught=0; missed=0; balls=[]; parts=[]; selected=null; roundOver=false;
+  document.getElementById('score').textContent=0; document.getElementById('caught').textContent=0; document.getElementById('missed').textContent=0;
+  document.getElementById('drop').textContent='⬇ DROP KUDOKEN'; updateChallengeUI(); showPanel();
+}
+const banner=document.getElementById('banner');
+function updateBanner(){
+  banner.textContent = mode==='place' ? 'Placing: '+tool.toUpperCase()+' — tap screen to place it'
+    : 'Move / Edit — drag a part, tap it to rotate / delete';
+  document.getElementById('modePlace').classList.toggle('on', mode==='place');
+  document.getElementById('modeMove').classList.toggle('on', mode==='move');
+}
+function seg(p){ const a=p.angle||0, l=p.len||110;
+  return {x1:p.x-Math.cos(a)*l/2, y1:p.y-Math.sin(a)*l/2, x2:p.x+Math.cos(a)*l/2, y2:p.y+Math.sin(a)*l/2}; }
+function addPart(type,x,y){
+  const base={type,x:Math.max(40,Math.min(360,x)),y:Math.max(70,Math.min(560,y))};
+  // FIX v2: ramp was -0.45 (left side low, rolled left). +0.45 = left high, right low, rolls right toward basket.
+  if(type==='ramp') parts.push({...base,angle:0.45,len:115});
+  if(type==='wheel') parts.push({...base,r:34,spin:1,rot:0});
+  if(type==='crank') parts.push({...base,r:32,spin:1,rot:0});
+  if(type==='lever') parts.push({...base,angle:0,av:0,len:140});
+  if(type==='spring') parts.push({...base,angle:0,len:85});
+  if(type==='fan') parts.push({...base,angle:-Math.PI/2,rot:0});
+  if(type==='belt') parts.push({...base,angle:0,len:115});
+  if(type==='seesaw') parts.push({...base,angle:0,av:0,len:145});
+  if(type==='magnet') parts.push({...base,r:26});
+}
+function pos(e){ const r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H}; }
+function nearPart(p,pt){
+  if(p.type==='wheel'||p.type==='magnet'||p.type==='fan'||p.type==='crank') return Math.hypot(p.x-pt.x,p.y-pt.y)<48;
+  const s=seg(p); const dx=s.x2-s.x1, dy=s.y2-s.y1, L2=dx*dx+dy*dy;
+  let t=L2?((pt.x-s.x1)*dx+(pt.y-s.y1)*dy)/L2:0; t=Math.max(0,Math.min(1,t));
+  return Math.hypot(pt.x-(s.x1+t*dx), pt.y-(s.y1+t*dy))<30;
+}
+cv.addEventListener('pointerdown',e=>{
+  const pt=pos(e);
+  if(mode==='place'){
+    if(gameMode==='challenge' && parts.length>=8){ banner.textContent='Challenge: max 8 parts — delete one in Move / Edit first'; return; }
+    if(tool && tool!=='lever-note'){ addPart(tool,pt.x,pt.y); updateChallengeUI(); }
+    selected=null; showPanel(); return;
+  }
+  // move/edit mode only: tap a part to drag/select it
+  for(let i=parts.length-1;i>=0;i--){ if(nearPart(parts[i],pt)){ selected=parts[i]; dragging=parts[i];
+    dragOff={x:parts[i].x-pt.x,y:parts[i].y-pt.y}; showPanel(); return; } }
+  selected=null; showPanel();
+});
+cv.addEventListener('pointermove',e=>{ if(!dragging) return; const pt=pos(e);
+  dragging.x=Math.max(30,Math.min(370,pt.x+dragOff.x)); dragging.y=Math.max(50,Math.min(580,pt.y+dragOff.y)); });
+addEventListener('pointerup',()=>{ dragging=null; });
+function showPanel(){
+  const el=document.getElementById('panel');
+  if(!selected){ el.classList.remove('show'); setTimeout(fit,10); return; }
+  el.classList.add('show');
+  document.getElementById('panelName').textContent='Selected: '+selected.type.toUpperCase()+' — drag it, or rotate / delete below';
+  setTimeout(fit,10);
+}
+// FIX v2: tray uses pointerdown (instant on phone) not click-only, and always switches to Place mode so the tap actually places the new part.
+function pickTool(b){
+  tool=b.dataset.tool; mode='place';
+  document.querySelectorAll('#tray button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  selected=null; showPanel(); updateBanner();
+}
+document.getElementById('tray').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('button[data-tool]'); if(!b||b.disabled) return; pickTool(b);
+});
+document.getElementById('modePlace').addEventListener('pointerdown',()=>{ mode='place'; selected=null; showPanel(); updateBanner(); });
+document.getElementById('modeMove').addEventListener('pointerdown',()=>{ mode='move'; updateBanner(); });
+document.getElementById('rotL').onclick=()=>{ if(!selected) return;
+  if(selected.type==='wheel'||selected.type==='crank') selected.spin*=-1; else selected.angle=(selected.angle||0)-0.26; };
+document.getElementById('rotR').onclick=()=>{ if(!selected) return;
+  if(selected.type==='wheel'||selected.type==='crank') selected.spin*=-1; else selected.angle=(selected.angle||0)+0.26; };
+document.getElementById('del').onclick=()=>{ if(!selected) return; parts=parts.filter(p=>p!==selected); selected=null; showPanel(); updateChallengeUI(); };
+document.getElementById('done').onclick=()=>{ selected=null; showPanel(); };
+document.getElementById('modeSandbox').addEventListener('pointerdown',()=>{ gameMode='sandbox'; roundOver=false; document.getElementById('modeSandbox').classList.add('on'); document.getElementById('modeChallenge').classList.remove('on'); document.getElementById('challengeInfo').style.display='none'; document.getElementById('drop').textContent='⬇ DROP KUDOKEN'; updateBanner(); });
+document.getElementById('modeChallenge').addEventListener('pointerdown',()=>{ gameMode='challenge'; document.getElementById('modeChallenge').classList.add('on'); document.getElementById('modeSandbox').classList.remove('on'); document.getElementById('challengeInfo').style.display='block'; resetChallenge(); });
+document.getElementById('drop').onclick=()=>{
+  if(gameMode==='challenge' && roundOver){ resetChallenge(); return; }
+  if(gameMode==='challenge'){ if(dropsLeft<=0) return; dropsLeft--; updateChallengeUI(); }
+  if(balls.length<20) balls.push({x:78,y:64,vx:1.6,vy:0,r:16,rot:0});
+};
+document.getElementById('clearBalls').onclick=()=>{ balls=[]; };
+document.getElementById('clearParts').onclick=()=>{ parts=[]; selected=null; showPanel(); updateChallengeUI(); };
+
+function collideSeg(b,s,rest,fn){
+  const dx=s.x2-s.x1, dy=s.y2-s.y1, L2=dx*dx+dy*dy;
+  let t=L2?((b.x-s.x1)*dx+(b.y-s.y1)*dy)/L2:0; t=Math.max(0,Math.min(1,t));
+  const cx=s.x1+t*dx, cy=s.y1+t*dy; let nx=b.x-cx, ny=b.y-cy; const d=Math.hypot(nx,ny);
+  if(d>=b.r||d===0) return false;
+  nx/=d; ny/=d; b.x=cx+nx*b.r; b.y=cy+ny*b.r;
+  const vn=b.vx*nx+b.vy*ny;
+  if(vn<0){ b.vx-=(1+rest)*vn*nx; b.vy-=(1+rest)*vn*ny; b.vx*=0.96; b.vy*=0.96; if(fn) fn(t,nx,ny); }
+  return true;
+}
+function collideCircle(b,cx,cy,r,rest,fn){
+  let nx=b.x-cx, ny=b.y-cy; const d=Math.hypot(nx,ny), min=b.r+r;
+  if(d>=min||d===0) return false; nx/=d; ny/=d; b.x=cx+nx*min; b.y=cy+ny*min;
+  const vn=b.vx*nx+b.vy*ny;
+  if(vn<0){ b.vx-=(1+rest)*vn*nx; b.vy-=(1+rest)*vn*ny; if(fn) fn(nx,ny); }
+  return true;
+}
+function update(){
+  tick++;
+  if(gameMode==='challenge'){ for(const bk of baskets){ if(bk.move) bk.cx=Math.max(45,Math.min(355,bk.base+Math.sin(tick*0.02)*45)); } }
+  for(const p of parts){ if(p.type==='wheel'||p.type==='fan'||p.type==='crank') p.rot+=0.22*(p.spin||1);
+    if(p.type==='lever'){ p.av+= -p.angle*0.002; p.av*=0.96; p.angle=Math.max(-0.55,Math.min(0.55,p.angle+p.av)); }
+    if(p.type==='seesaw'){ p.av+= -p.angle*0.002; p.av*=0.97; p.angle=Math.max(-0.5,Math.min(0.5,p.angle+p.av)); } }
+  for(let i=balls.length-1;i>=0;i--){
+    const b=balls[i]; b.vy+=0.38; b.vx*=0.997; b.vy*=0.998; b.x+=b.vx; b.y+=b.vy;
+    // v5: stay on the board — speed cap + side/top walls bounce back instead of flying off
+    const sp=Math.hypot(b.vx,b.vy); if(sp>13){ b.vx*=13/sp; b.vy*=13/sp; }
+    if(b.x<b.r){ b.x=b.r; b.vx=Math.abs(b.vx)*0.4; }
+    if(b.x>W-b.r){ b.x=W-b.r; b.vx=-Math.abs(b.vx)*0.4; }
+    if(b.y<b.r){ b.y=b.r; b.vy=Math.abs(b.vy)*0.4; } b.rot+=b.vx/b.r;
+    for(const p of parts){
+      if(p.type==='ramp') collideSeg(b,seg(p),0.25);
+      if(p.type==='spring') collideSeg(b,seg(p),1.30);
+      if(p.type==='belt') collideSeg(b,seg(p),0.1,(t)=>{ b.vx+=(2.6-b.vx)*0.18; });
+      if(p.type==='seesaw') collideSeg(b,seg(p),0.3,(t)=>{ p.av+= (t<0.5?-0.004:0.004); });
+      if(p.type==='wheel') collideCircle(b,p.x,p.y,p.r,0.4,(nx,ny)=>{ b.vx+=(-ny)*0.9*(p.spin||1); b.vy+=(nx)*0.9*(p.spin||1); });
+      if(p.type==='crank'){ ctx.fillStyle='#FFD700'; ctx.strokeStyle='#111'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='#111'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+Math.cos(p.rot)*30,p.y+Math.sin(p.rot)*30); ctx.stroke();
+      ctx.fillStyle='#FF1744'; ctx.beginPath(); ctx.arc(p.x+Math.cos(p.rot)*30,p.y+Math.sin(p.rot)*30,7,0,7); ctx.fill();
+      ctx.fillStyle='#111'; ctx.font='900 11px Arial'; ctx.fillText('CRANK',p.x-22,p.y+44); }
+    if(p.type==='lever'){
+      const s=seg(p); ctx.strokeStyle='#4CAF50'; ctx.lineWidth=12; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke();
+      ctx.fillStyle='#111'; ctx.beginPath(); ctx.moveTo(p.x-12,p.y+8); ctx.lineTo(p.x+12,p.y+8); ctx.lineTo(p.x,p.y+26); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#4CAF50'; ctx.font='900 11px Arial'; ctx.fillText('LEVER',p.x-20,p.y-12); }
+    if(p.type==='fan'){ const d=Math.hypot(b.x-p.x,b.y-p.y);
+        if(d<110){ b.vx+=Math.cos(p.angle)*0.45; b.vy+=Math.sin(p.angle)*0.45; } }
+      if(p.type==='crank') collideCircle(b,p.x,p.y,p.r,0.4,(nx,ny)=>{ b.vx+=(-ny)*1.6*(p.spin||1); b.vy+=(nx)*1.6*(p.spin||1)-0.7; });
+      if(p.type==='lever') collideSeg(b,seg(p),0.3,(t)=>{ p.av+= (t<0.5?-0.008:0.008); if(t>0.6) b.vy-=1.2; });
+      if(p.type==='magnet'){ const dx=p.x-b.x, dy=p.y-b.y, d=Math.hypot(dx,dy);
+        if(d>35&&d<115){ b.vx+=dx/d*0.18; b.vy+=dy/d*0.18; } }
+    }
+    if(gameMode==='challenge'){
+      for(const w of walls) collideSeg(b,w,0.3);
+      if(Math.hypot(b.x-hazard.x,b.y-hazard.y)<hazard.r+8){ missed++; streak=0; document.getElementById('missed').textContent=missed; updateChallengeUI(); balls.splice(i,1); continue; }
+    }
+    let hit=null; for(const bk of baskets){ const bb=basketBox(bk); if(b.x>bb.x1&&b.x<bb.x2&&b.y>bb.y1&&b.y<bb.y2){ hit=bb; break; } }
+    if(hit){
+      caught++; streak++; const mult=streak>=3?3:streak; const pts=hit.v*mult; score+=pts; document.getElementById('caught').textContent=caught; document.getElementById('score').textContent=score; updateChallengeUI();
+      floats.push({x:b.x,y:b.y-10,txt:'+'+pts+(mult>1?' x'+mult:''),life:45});
+      for(let k=0;k<14;k++) sparks.push({x:b.x,y:b.y,vx:(Math.random()-0.5)*6,vy:-Math.random()*5,life:30});
+      balls.splice(i,1); continue;
+    }
+    if(b.y>635){ missed++; streak=0; document.getElementById('missed').textContent=missed; updateChallengeUI(); balls.splice(i,1); }
+  }
+  if(gameMode==='challenge' && dropsLeft===0 && balls.length===0 && !roundOver){ roundOver=true; document.getElementById('drop').textContent='🔁 PLAY AGAIN — Score '+score; }
+  for(let i=sparks.length-1;i>=0;i--){ const s=sparks[i]; s.x+=s.vx; s.y+=s.vy; s.vy+=0.2; s.life--; if(s.life<=0) sparks.splice(i,1); }
+  for(let i=floats.length-1;i>=0;i--){ floats[i].y-=1; floats[i].life--; if(floats[i].life<=0) floats.splice(i,1); }
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#7ED6FF'); g.addColorStop(1,'#FFE45E');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#FFD700'; ctx.beginPath(); ctx.arc(340,55,30,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(150,60,42,16,0,0,7); ctx.ellipse(190,55,32,14,0,0,7); ctx.fill();
+  ctx.fillStyle='#7C4DFF'; ctx.strokeStyle='#111'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.roundRect(8,8,88,42,10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#B388FF'; ctx.fillRect(58,42,34,22);
+  ctx.fillStyle='#111'; ctx.font='900 13px Arial'; ctx.fillText('PIPE',22,36);
+  ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(0,615); ctx.lineTo(W,615); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#111'; ctx.font='700 11px Arial'; ctx.fillText('MISS = falls off bottom',10,610);
+  if(gameMode==='challenge'){
+    ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(hazard.x,hazard.y,hazard.r,0,7); ctx.fill();
+    ctx.strokeStyle='#AB47BC'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(hazard.x,hazard.y,hazard.r-6,0,7); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='900 12px Arial'; ctx.textAlign='center'; ctx.fillText('HOLE',hazard.x,hazard.y+4); ctx.textAlign='left';
+    ctx.strokeStyle='#555'; ctx.lineWidth=10; ctx.lineCap='round';
+    for(const w of walls){ ctx.beginPath(); ctx.moveTo(w.x1,w.y1); ctx.lineTo(w.x2,w.y2); ctx.stroke(); }
+  }
+  for(const bk0 of baskets){ const bk=basketBox(bk0);
+    const col=bk.v===25?'#AB47BC':bk.v===10?'#FF6B35':'#00BCD4';
+    ctx.fillStyle=col; ctx.strokeStyle='#111'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(bk.x1,bk.y1); ctx.lineTo(bk.x1+6,bk.y2); ctx.lineTo(bk.x2-6,bk.y2); ctx.lineTo(bk.x2,bk.y1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='900 18px Arial'; ctx.textAlign='center'; ctx.fillText(String(bk.v),(bk.x1+bk.x2)/2,(bk.y1+bk.y2)/2+6); ctx.textAlign='left';
+  }
+  for(const p of parts){
+    const sel=p===selected;
+    if(sel){ ctx.strokeStyle='#FF006E'; ctx.lineWidth=2; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.arc(p.x,p.y,52,0,7); ctx.stroke(); ctx.setLineDash([]); }
+    if(p.type==='ramp'){
+      const s=seg(p); ctx.strokeStyle='#8D6E63'; ctx.lineWidth=12; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke();
+      ctx.fillStyle='#FFD700'; ctx.font='900 13px Arial'; ctx.fillText('RAMP ↘',p.x-26,p.y-10);
+    }
+    if(p.type==='spring'){
+      const s=seg(p); const mx=(s.x1+s.x2)/2, my=(s.y1+s.y2)/2, px=-(s.y2-s.y1), py=(s.x2-s.x1), pl=Math.hypot(px,py)||1;
+      ctx.strokeStyle='#FF1744'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(s.x1,s.y1);
+      for(let k=1;k<8;k++){ const t=k/8, off=(k%2? -10:10); ctx.lineTo(s.x1+(s.x2-s.x1)*t+px/pl*off, s.y1+(s.y2-s.y1)*t+py/pl*off); }
+      ctx.lineTo(s.x2,s.y2); ctx.stroke();
+      ctx.fillStyle='#FF1744'; ctx.font='900 12px Arial'; ctx.fillText('SPRING',p.x-24,p.y-14);
+    }
+    if(p.type==='belt'){
+      const s=seg(p); ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.angle||0);
+      ctx.fillStyle='#222'; ctx.strokeStyle='#111'; ctx.lineWidth=3; ctx.fillRect(-57,-9,114,18); ctx.strokeRect(-57,-9,114,18);
+      ctx.fillStyle='#FFD700'; ctx.font='900 13px Arial'; ctx.fillText('>>>',-20,5); ctx.restore();
+    }
+    if(p.type==='seesaw'){
+      const s=seg(p); ctx.strokeStyle='#FF9100'; ctx.lineWidth=12; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke();
+      ctx.fillStyle='#111'; ctx.beginPath(); ctx.moveTo(p.x-14,p.y+8); ctx.lineTo(p.x+14,p.y+8); ctx.lineTo(p.x,p.y+26); ctx.closePath(); ctx.fill();
+    }
+    if(p.type==='wheel'){ ctx.fillStyle='#AB47BC'; ctx.strokeStyle='#111'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=3; for(let k=0;k<4;k++){ const a=p.rot+k*Math.PI/2; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+Math.cos(a)*30,p.y+Math.sin(a)*30); ctx.stroke(); } }
+    if(p.type==='crank'){ ctx.fillStyle='#FFD700'; ctx.strokeStyle='#111'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='#111'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+Math.cos(p.rot)*30,p.y+Math.sin(p.rot)*30); ctx.stroke();
+      ctx.fillStyle='#FF1744'; ctx.beginPath(); ctx.arc(p.x+Math.cos(p.rot)*30,p.y+Math.sin(p.rot)*30,7,0,7); ctx.fill();
+      ctx.fillStyle='#111'; ctx.font='900 11px Arial'; ctx.fillText('CRANK',p.x-22,p.y+44); }
+    if(p.type==='lever'){
+      const s=seg(p); ctx.strokeStyle='#4CAF50'; ctx.lineWidth=12; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke();
+      ctx.fillStyle='#111'; ctx.beginPath(); ctx.moveTo(p.x-12,p.y+8); ctx.lineTo(p.x+12,p.y+8); ctx.lineTo(p.x,p.y+26); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#4CAF50'; ctx.font='900 11px Arial'; ctx.fillText('LEVER',p.x-20,p.y-12); }
+    if(p.type==='fan'){ ctx.fillStyle='#00BCD4'; ctx.strokeStyle='#111'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(p.x,p.y,30,0,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#fff'; for(let k=0;k<3;k++){ const a=p.rot+k*2.1; ctx.beginPath(); ctx.ellipse(p.x+Math.cos(a)*12,p.y+Math.sin(a)*12,14,6,a,0,7); ctx.fill(); }
+      ctx.strokeStyle='#111'; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+Math.cos(p.angle)*58,p.y+Math.sin(p.angle)*58); ctx.stroke(); }
+    if(p.type==='magnet'){ ctx.fillStyle='#E53935'; ctx.strokeStyle='#111'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,Math.PI,0); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.fillRect(p.x-p.r,p.y-6,12,14); ctx.fillRect(p.x+p.r-12,p.y-6,12,14); }
+  }
+  for(const b of balls){
+    ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.rot);
+    ctx.fillStyle='#FFD700'; ctx.strokeStyle='#111'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,b.r,0,7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#B8860B'; ctx.beginPath(); ctx.arc(0,0,b.r-5,0,7); ctx.stroke();
+    ctx.fillStyle='#111'; ctx.font='900 18px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('K',0,1);
+    ctx.restore();
+  }
+  for(const s of sparks){ ctx.fillStyle='#FFD700'; ctx.beginPath(); ctx.arc(s.x,s.y,4,0,7); ctx.fill(); }
+  for(const f of floats){ ctx.fillStyle='#FF006E'; ctx.font='900 20px Arial'; ctx.textAlign='center'; ctx.fillText(f.txt,f.x,f.y); ctx.textAlign='left'; }
+  if(parts.length===0&&balls.length===0){ ctx.fillStyle='rgba(0,0,0,.65)'; ctx.font='900 15px Arial'; ctx.textAlign='center'; ctx.fillText('Tap a part, then tap here',200,300); ctx.fillText('to build your machine',200,322); ctx.textAlign='left'; }
+}
+function fit(){
+  const bd=document.getElementById('board'); if(!bd) return;
+  const scale=Math.min(bd.clientWidth/400, bd.clientHeight/620);
+  if(scale>0){ cv.style.width=(400*scale)+'px'; cv.style.height=(620*scale)+'px'; }
+}
+window.addEventListener('resize',fit); window.addEventListener('orientationchange',()=>setTimeout(fit,100));
+function loop(){ update(); draw(); requestAnimationFrame(loop); }
+updateBanner(); fit(); setTimeout(fit,50); loop();
+</script>
+</body>
+</html>
