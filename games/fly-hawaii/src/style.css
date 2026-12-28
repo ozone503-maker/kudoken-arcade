@@ -1,0 +1,1117 @@
+:root { --kdu: #1ec8ff; --kdu2: #0a6cff; --ink: #eaf6ff; --glass: rgba(6, 18, 31, 0.62); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #06121f; color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#tokens { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; display: flex; align-items: center; gap: 8px;
+  background: var(--glass); padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid rgba(30,200,255,.35);
+  font-weight: 800; font-size: 22px; backdrop-filter: blur(6px); }
+#tokens .unit { font-size: 13px; color: var(--kdu); font-weight: 700; }
+.kdu-coin { width: 28px; height: 28px; border-radius: 50%; display: inline-block;
+  background: radial-gradient(circle at 35% 30%, #c9f4ff 0 12%, var(--kdu) 35%, var(--kdu2) 80%);
+  box-shadow: 0 0 12px var(--kdu), inset 0 0 0 3px rgba(255,255,255,.35); position: relative; }
+.kdu-coin::after { content: "K"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 900; color: #032a4a; }
+#tokens.bump { animation: bump .45s ease; }
+@keyframes bump { 40% { transform: scale(1.18); } }
+
+#mission { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  background: var(--glass); border-radius: 16px; padding: 10px 16px; text-align: center; min-width: 240px; max-width: 46vw;
+  border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); }
+#missionStep { font-size: 13px; opacity: .8; }
+#missionTarget { font-size: 17px; font-weight: 800; margin: 2px 0 4px; }
+#missionMeta { display: flex; gap: 10px; justify-content: center; align-items: center; font-size: 14px; }
+#arrow { display: inline-block; color: #ffd36b; font-size: 18px; transition: transform .08s linear; }
+#mission.pickup #missionTarget { color: #ffc46b; }
+#mission.dropoff #missionTarget { color: #7dffb0; }
+#minimap { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 140px; height: 140px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.18); background: #0a2540; }
+#alt { position: absolute; left: 12px; top: calc(62px + env(safe-area-inset-top)); font-size: 12px; background: var(--glass); padding: 4px 10px; border-radius: 999px; z-index: 2; }
+#beam { position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%); width: 180px; height: 10px; border-radius: 6px;
+  background: rgba(0,0,0,.4); overflow: hidden; opacity: 0; transition: opacity .2s; }
+#beam.on { opacity: 1; }
+#beamFill { height: 100%; width: 0; background: linear-gradient(90deg, var(--kdu2), var(--kdu)); box-shadow: 0 0 10px var(--kdu); }
+#toast { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 900; text-align: center;
+  color: var(--kdu); text-shadow: 0 0 14px rgba(30,200,255,.8), 0 2px 0 #022; opacity: 0; transition: opacity .3s; white-space: pre-line; }
+#toast.on { opacity: 1; }
+.small-btn { pointer-events: auto; width: 40px; height: 40px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.25); background: var(--glass); color: var(--ink); font-weight: 900; }
+
+#touch { position: fixed; inset: 0; pointer-events: none; }
+#stickZone { pointer-events: auto; position: absolute; left: 0; bottom: 0; width: 55%; height: 62%; touch-action: none; }
+#stick { pointer-events: none; position: absolute; opacity: .55; transition: opacity .15s; left: calc(24px + env(safe-area-inset-left)); bottom: calc(28px + env(safe-area-inset-bottom));
+  width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.22); }
+#stick.live { opacity: 1; transition: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8, #8fa3b3 60%, #4b5b68); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+#touchBtns { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: 74px 74px; grid-template-rows: 74px 74px; gap: 12px; pointer-events: auto; }
+.tbtn { border-radius: 50%; border: 1px solid rgba(255,255,255,.35); color: #1b1410; font-weight: 800; font-size: 15px;
+  background: linear-gradient(160deg, #e9eef2, #9aa6ae 45%, #6c7880 70%, #c3ccd2); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+#btnUp { grid-column: 2; grid-row: 1; }
+#btnDown { grid-column: 2; grid-row: 2; }
+#btnBoost { grid-column: 1; grid-row: 2; background: linear-gradient(160deg, #f6c79a, #b8733f 45%, #8a4f26 70%, #d9945c); color: #2a1406; }
+.tbtn.active { filter: brightness(1.25); transform: scale(.95); }
+
+.overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(10,60,110,.55), rgba(3,10,20,.88)); }
+.panel { max-width: 520px; width: 100%; text-align: center; }
+h1 { font-size: clamp(44px, 11vw, 84px); margin: 0 0 8px; letter-spacing: -1px; line-height: 1;
+  background: linear-gradient(180deg, #ffffff, #9fe7ff 55%, #1ec8ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(30,200,255,.45)); }
+h2 { font-size: 34px; margin: 0 0 16px; }
+.lead { font-size: 17px; line-height: 1.45; opacity: .92; margin: 0 auto 22px; max-width: 440px; }
+.metal-btn { display: block; margin: 10px auto; min-width: 230px; padding: 15px 28px; border-radius: 14px; font-size: 19px; font-weight: 800;
+  cursor: pointer; border: 1px solid rgba(255,255,255,.4); box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6); }
+.metal-btn.copper { color: #2a1406; background: linear-gradient(170deg, #fbd3a8 0%, #c98149 30%, #8f4f22 55%, #c07a43 78%, #f0b47c 100%); }
+.metal-btn.pewter { color: #15191c; background: linear-gradient(170deg, #f1f4f6 0%, #a8b2b9 35%, #6f7b83 58%, #a3adb4 80%, #dde3e7 100%); }
+.metal-btn:disabled { opacity: .5; cursor: wait; }
+.metal-btn:active { transform: translateY(1px); filter: brightness(1.08); }
+#loading { font-size: 14px; opacity: .75; margin-top: 6px; min-height: 18px; }
+.controls { margin-top: 18px; font-size: 14px; line-height: 1.5; opacity: .85; text-align: left; background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px 14px; }
+.controls div + div { margin-top: 6px; }
+.fine { font-size: 12px; opacity: .6; margin-top: 14px; }
+
+#found { position: absolute; left: 12px; top: calc(94px + env(safe-area-inset-top)); font-size: 12px; background: var(--glass); padding: 4px 10px; border-radius: 999px;
+  display: flex; align-items: center; gap: 6px; }
+#found .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 8px #ffd36b; }
+#found b { font-weight: 800; }
+
+#discover { position: absolute; left: 50%; top: calc(112px + env(safe-area-inset-top)); transform: translate(-50%, -6px); white-space: normal;
+  font-size: 14px; padding: 6px 14px; border-radius: 999px; background: var(--glass); border: 1px solid rgba(30,200,255,.5); color: #c9f4ff;
+  backdrop-filter: blur(6px); opacity: 0; transition: opacity .35s ease, transform .35s ease; max-width: min(92vw, 420px); overflow: hidden; text-overflow: ellipsis; }
+#discover b { color: #fff; }
+#discover.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Right rail under minimap: pause then pilot badge with even gaps */
+#hudRail { position: absolute; right: 12px; top: calc(160px + env(safe-area-inset-top));
+  display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+#hudRail .small-btn, #hudRail #pilotBadge { position: static; pointer-events: auto; }
+#pilotBadge { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,.4); display: block; }
+
+/* pilots select */
+.overlay#select { overflow-y: auto; align-items: start; }
+.sel-panel { max-width: 640px; padding-top: 4px; }
+.sel-panel h2 { margin: 8px 0 14px; }
+#pilotGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 480px; margin: 0 auto; }
+.pilot { appearance: none; border: 2px solid rgba(255,255,255,.14); border-radius: 18px; padding: 8px 8px 10px; background: rgba(6,18,31,.55);
+  color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: border-color .2s, transform .2s, background .2s; font: inherit; }
+.pilot img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; display: block; background: #fff; }
+.pilot .pname { font-weight: 800; font-size: 16px; margin-top: 4px; }
+.pilot .pship { font-size: 13px; opacity: .75; }
+.pilot.on { border-color: #e2a56b; background: rgba(201,129,73,.18); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,129,73,.25); }
+#shipPreview { display: block; width: 100%; height: 180px; margin: 4px 0 0; }
+.sel-panel .metal-btn { margin: 8px auto; }
+#selName { font-size: 19px; font-weight: 800; }
+#selBlurb { font-size: 15px; opacity: .85; margin: 4px 0 8px; }
+#selFeel { list-style: none; padding: 0; margin: 0 0 6px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+#selFeel li { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+.metal-btn.slim { padding: 11px 20px; font-size: 16px; }
+
+/* One instruction in the existing mission panel, not another HUD card */
+#missionHint { font-size: 14px; margin-top: 5px; color: #eef4fa; }
+#missionStep, #missionTarget, #missionHint { overflow-wrap: anywhere; word-break: normal; }
+#deliveryReward { position: absolute; left: 50%; top: 29%; transform: translateX(-50%);
+  width: max-content; max-width: 88vw; padding: 12px 18px; border-radius: 12px;
+  background: rgba(6,18,31,.9); color: #55caff; font-size: 22px; font-weight: 800;
+  text-align: center; opacity: 0; pointer-events: none; }
+#deliveryReward.on { opacity: 1; animation: reward-arrive .4s ease-out; }
+@keyframes reward-arrive { from { transform: translate(-50%, 12px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #tokens.bump, #deliveryReward.on { animation: none; }
+  #toast { transition: none; }
+}
+
+.volume-row { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 12px auto 4px; max-width: 260px; color: #eaf6ff; font-size: 15px; font-weight: 700; }
+#volumeSlider { width: 100%; accent-color: #b8733f; }
+
+/* ShockBot cockpit CD player */
+.cd-player {
+  pointer-events: auto;
+  position: absolute;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px;
+  max-width: min(340px, calc(100vw - 24px));
+  padding: 8px 10px 8px 8px; border-radius: 16px;
+  background: var(--glass); border: 1px solid rgba(30,200,255,.28);
+  backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  z-index: 3;
+}
+.cd-player[hidden] { display: none !important; }
+.cd-disc {
+  width: 42px; height: 42px; border-radius: 50%; flex: 0 0 auto; appearance: none; border: 0; padding: 0; cursor: pointer;
+  background:
+    radial-gradient(circle at 50% 50%, #d8dee4 0 7px, transparent 8px),
+    conic-gradient(from 0deg, #9aa6ae, #e8eef2, #6c7880, #c3ccd2, #8a949c, #e8eef2, #9aa6ae);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 0 0 1px rgba(0,0,0,.35), 0 0 12px rgba(30,200,255,.25);
+  position: relative;
+}
+.cd-disc::after {
+  content: ""; position: absolute; inset: 15px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7dffef, var(--kdu) 55%, var(--kdu2));
+  box-shadow: 0 0 8px rgba(30,200,255,.55);
+}
+.cd-disc.spin { animation: cd-spin 2.8s linear infinite; }
+@keyframes cd-spin { to { transform: rotate(360deg); } }
+.cd-controls { display: flex; gap: 4px; flex: 0 0 auto; }
+.cd-btn {
+  width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.35); color: #15191c; font-size: 11px; font-weight: 800;
+  background: linear-gradient(170deg, #f1f4f6 0%, #a8b2b9 35%, #6f7b83 58%, #a3adb4 80%, #dde3e7 100%);
+  box-shadow: 0 3px 8px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.55);
+  display: grid; place-items: center; padding: 0; line-height: 1;
+}
+.cd-btn.cd-play {
+  width: 40px; height: 40px; border-radius: 12px; font-size: 14px;
+  background: linear-gradient(170deg, #fbd3a8 0%, #c98149 30%, #8f4f22 55%, #c07a43 78%, #f0b47c 100%);
+  color: #2a1406;
+}
+.cd-btn:active { transform: translateY(1px); filter: brightness(1.08); }
+.cd-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.cd-title {
+  font-size: 13px; font-weight: 800; color: #eaf6ff; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 180px;
+}
+.cd-vol { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 700; color: #b7c9d6; }
+#cdVol { width: 100%; accent-color: var(--kdu); height: 16px; }
+.music-note { margin: 4px auto 8px; max-width: 280px; }
+
+/* Phone / narrow: CD collapses to a disc pill under KDU; never over joystick or Up/Boost/Down */
+@media (max-width: 640px) {
+  #tokens { font-size: 18px; padding: 6px 12px 6px 6px; max-width: calc(100vw - 130px); }
+  #tokens .unit { font-size: 12px; }
+  .kdu-coin { width: 24px; height: 24px; }
+  .kdu-coin::after { font-size: 13px; }
+
+  #cdPlayer.cd-player {
+    top: calc(54px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    bottom: auto; right: auto;
+    transform: none;
+    max-width: min(210px, calc(100vw - 128px));
+    padding: 4px; gap: 6px; border-radius: 999px;
+    z-index: 4;
+  }
+  #cdPlayer.cd-player:not(.open) .cd-controls,
+  #cdPlayer.cd-player:not(.open) .cd-meta { display: none; }
+  #cdPlayer.cd-player.open {
+    border-radius: 14px; padding: 5px 8px 5px 5px; flex-wrap: nowrap;
+    max-width: min(268px, calc(100vw - 120px));
+    align-items: center;
+  }
+  #cdPlayer.cd-player.open .cd-controls,
+  #cdPlayer.cd-player.open .cd-meta { display: flex; }
+  #cdPlayer.cd-player.open .cd-vol { display: none; } /* keep strip short on phone */
+  .cd-disc { width: 36px; height: 36px; }
+  .cd-disc::after { inset: 12px; }
+  .cd-btn { width: 28px; height: 28px; border-radius: 9px; }
+  .cd-btn.cd-play { width: 32px; height: 32px; }
+  .cd-title { font-size: 11px; max-width: 110px; }
+
+  #found { top: calc(104px + env(safe-area-inset-top)); left: 12px; z-index: 3; }
+
+  #mission {
+    top: calc(136px + env(safe-area-inset-top));
+    left: 12px; right: calc(110px + env(safe-area-inset-right)); transform: none;
+    max-width: none; width: auto; min-width: 0;
+    padding: 10px 12px 8px; z-index: 2;
+  }
+  #missionStep { font-size: 12px; white-space: normal; line-height: 1.25; }
+  #missionTarget { font-size: 15px; }
+  #missionHint { font-size: 12px; }
+
+  #minimap { width: 88px; height: 88px; right: 10px; }
+  #hudRail { top: calc(112px + env(safe-area-inset-top)); right: 10px; gap: 10px; }
+  #pilotBadge { width: 36px; height: 36px; }
+  .small-btn { width: 36px; height: 36px; }
+
+  #alt { top: auto; bottom: calc(190px + env(safe-area-inset-bottom)); left: 12px; }
+  #discover { top: auto; bottom: calc(232px + env(safe-area-inset-bottom)); font-size: 13px; max-width: 86vw; }
+
+  #pilotGrid { gap: 8px; }
+  .pilot { padding: 6px 6px 8px; border-radius: 14px; }
+  .pilot .pname { font-size: 14px; }
+  .pilot .pship { font-size: 11.5px; }
+  #shipPreview { height: 170px; }
+  .sel-panel h2 { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-disc.spin { animation: none; }
+}
+
+
+/* Alt / speed as twin gauges */
+#alt.gauges, .gauges {
+  display: flex; gap: 8px; align-items: stretch; justify-content: center; width: 100%;
+}
+.gauge {
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+  column-gap: 6px; row-gap: 0; align-items: baseline; justify-content: center;
+  flex: 1; min-width: 0; padding: 6px 8px; border-radius: 10px;
+  background: rgba(6,18,31,.55); border: 1px solid rgba(30,200,255,.22);
+}
+.gauge-label { grid-column: 1 / -1; font-size: 10px; font-weight: 700; color: #9fb4c4; line-height: 1.1; }
+.gauge-val { font-size: 17px; font-weight: 900; color: var(--kdu); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.gauge-unit { font-size: 11px; font-weight: 700; color: #cfe8f7; opacity: .9; }
+body[data-cam="cockpit"] #alt.gauges { gap: 6px; }
+body[data-cam="cockpit"] #alt .gauge { background: rgba(0,0,0,.28); }
+body[data-cam="cockpit"] #alt { font-size: inherit; font-weight: inherit; color: inherit; }
+
+
+/* ----- Camera modes: chase vs cockpit dash ----- */
+.cam-btn {
+  width: auto; min-width: 52px; height: 40px; padding: 0 12px;
+  background: linear-gradient(170deg, #f1f4f6 0%, #a8b2b9 35%, #6f7b83 58%, #a3adb4 80%, #dde3e7 100%);
+  color: #15191c; font-size: 13px; font-weight: 800; letter-spacing: 0; line-height: 1;
+  border: 1px solid rgba(255,255,255,.4);
+  box-shadow: 0 3px 8px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.55);
+  white-space: nowrap; overflow: visible;
+}
+.cam-btn[aria-pressed="true"] {
+  background: linear-gradient(170deg, #fbd3a8 0%, #c98149 30%, #8f4f22 55%, #c07a43 78%, #f0b47c 100%);
+  color: #2a1406;
+}
+
+#dash { display: none; pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0;
+  height: min(28vh, 240px); z-index: 5;
+  padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent 0%, rgba(6,12,20,.28) 22%, rgba(6,12,20,.7) 50%);
+}
+#dash .dash-face {
+  pointer-events: auto; height: 100%;
+  border-radius: 28px 28px 18px 18px / 40px 40px 18px 18px;
+  padding: 12px 14px 10px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.18), transparent 28%),
+    linear-gradient(165deg, #d8dee4 0%, #8a949c 28%, #4a5560 55%, #6f7b83 78%, #b8c0c6 100%);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 -8px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -10px 24px rgba(0,0,0,.25);
+  display: flex; flex-direction: column; gap: 8px;
+}
+#dash .dash-row { display: flex; gap: 8px; align-items: stretch; min-height: 0; }
+#dash .dash-row-top { flex: 0 0 auto; }
+#dash .dash-row-main { flex: 1; min-height: 0; }
+#dash .dash-slot {
+  background: rgba(6,18,31,.82); border-radius: 12px;
+  border: 1px solid rgba(30,200,255,.28);
+  box-shadow: inset 0 0 18px rgba(30,200,255,.08), 0 0 10px rgba(30,200,255,.12);
+  padding: 6px 8px; min-width: 0; overflow: hidden;
+  display: flex; align-items: center;
+}
+#dash .dash-slot[data-slot="tokens"] { flex: 0 0 auto; }
+#dash .dash-slot[data-slot="found"] { flex: 0 0 auto; }
+#dash .dash-gauges { flex: 0 0 auto; justify-content: center; min-width: 0; width: max-content; max-width: 180px; padding: 4px 6px; }
+#dash .dash-map { flex: 0 0 auto; padding: 4px; min-width: 72px; min-height: 72px; align-items: center; justify-content: center; }
+#dash .dash-mission { flex: 1.2; align-items: stretch; }
+#dash .dash-cd { flex: 1; }
+
+#cockpitFx {
+  display: none; pointer-events: none; position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(6,18,31,.14) 82%, rgba(6,18,31,.4) 100%);
+  box-shadow: inset 0 -80px 70px rgba(6,12,20,.22), inset 0 0 40px var(--cockpit-tint, rgba(30,200,255,.1));
+}
+#cockpitFx::before {
+  content: ""; position: absolute; left: 22%; right: 22%; top: 2%; height: 8%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 75%);
+  opacity: .22; filter: blur(4px);
+  pointer-events: none;
+}
+#cockpitFx::after {
+  content: ""; position: absolute; left: 18%; right: 18%; bottom: 34%; height: 6%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, transparent, var(--cockpit-rim, rgba(185,197,210,.18)));
+  opacity: .4; filter: blur(3px);
+}
+
+body[data-cam="cockpit"] #dash { display: block; }
+body[data-cam="cockpit"] #cockpitFx { display: block; }
+body[data-cam="cockpit"] #hud { --cockpit-tint: rgba(30,200,255,.22); --cockpit-rim: rgba(185,197,210,.4); }
+body[data-pilot="ipo"][data-cam="cockpit"] #hud { --cockpit-tint: rgba(255,118,180,.28); --cockpit-rim: rgba(255,184,220,.45); }
+body[data-pilot="mj"][data-cam="cockpit"] #hud { --cockpit-tint: rgba(117,207,255,.28); --cockpit-rim: rgba(177,233,255,.45); }
+
+/* Mounted instruments lose chase absolute chrome */
+body[data-cam="cockpit"] #tokens,
+body[data-cam="cockpit"] #mission,
+body[data-cam="cockpit"] #found,
+body[data-cam="cockpit"] #alt,
+body[data-cam="cockpit"] #minimap,
+body[data-cam="cockpit"] #cdPlayer {
+  position: relative !important; top: auto !important; left: auto !important; right: auto !important;
+  bottom: auto !important; transform: none !important; max-width: none !important;
+  margin: 0; width: 100%;
+  background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
+  padding: 0;
+}
+body[data-cam="cockpit"] #mission { text-align: left; min-width: 0; }
+body[data-cam="cockpit"] #missionTarget { font-size: 15px; }
+body[data-cam="cockpit"] #minimap { width: 108px; height: 108px; border-radius: 10px; border: 1px solid rgba(30,200,255,.35); background: #0a2540; flex-shrink: 0; }
+body[data-cam="cockpit"] #cdPlayer.cd-player {
+  max-width: none; border-radius: 12px; padding: 6px 8px;
+  background: rgba(6,18,31,.55); border: 1px solid rgba(30,200,255,.25);
+}
+body[data-cam="cockpit"] #cdPlayer.cd-player .cd-controls,
+body[data-cam="cockpit"] #cdPlayer.cd-player .cd-meta,
+body[data-cam="cockpit"] #cdPlayer.cd-player .cd-vol { display: flex !important; }
+body[data-cam="cockpit"] #found { font-size: 12px; }
+body[data-cam="cockpit"] #tokens { font-size: 20px; }
+body[data-cam="cockpit"] #hudRail { top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 6; }
+body[data-cam="cockpit"] #touchBtns { bottom: calc(30vh + env(safe-area-inset-bottom)); }
+body[data-cam="cockpit"] #stick { bottom: calc(28vh + env(safe-area-inset-bottom)); opacity: .7; }
+body[data-cam="cockpit"] #stickZone { height: 52%; }
+
+/* Chase declutter: keep essentials only */
+body[data-cam="chase"] #found,
+body[data-cam="chase"] #alt { display: none !important; }
+/* minimap lives inside #dash, which is already hidden in chase */
+body[data-cam="chase"] #missionHint,
+body[data-cam="chase"] #missionStep,
+body[data-cam="chase"] #cargo { display: none; }
+body[data-cam="chase"] #mission {
+  padding: 6px 12px; min-width: 0; max-width: min(52vw, 280px);
+}
+body[data-cam="chase"] #missionTarget { font-size: 14px; margin: 0 0 2px; }
+body[data-cam="chase"] #tokens { font-size: 18px; padding: 6px 12px 6px 6px; }
+body[data-cam="chase"] #cdPlayer.cd-player:not(.open) .cd-controls,
+body[data-cam="chase"] #cdPlayer.cd-player:not(.open) .cd-meta { display: none; }
+
+@media (max-width: 640px) {
+  #dash { height: min(22vh, 175px); padding: 0 6px calc(6px + env(safe-area-inset-bottom)); }
+  #dash .dash-face { padding: 6px; gap: 4px; border-radius: 22px 22px 14px 14px / 30px 30px 14px 14px; }
+  #dash .dash-row { gap: 4px; }
+  #dash .dash-row-top {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(88px,auto) 68px;
+    align-items: stretch;
+  }
+  #dash .dash-row-top .dash-slot { min-width: 0; }
+  #dash .dash-gauges { max-width: none; }
+  #dash .dash-map { min-width: 68px; min-height: 68px; width: 68px; padding: 2px; }
+  .gauge { min-width: 0; padding: 3px 5px; }
+  .gauge-val { font-size: 14px; }
+  .gauge-label, .gauge-unit { font-size: 9px; }
+  .cam-btn { min-width: 48px; height: 36px; padding: 0 10px; font-size: 12px; }
+  body[data-cam="cockpit"] #minimap {
+    width: 64px !important; height: 64px !important;
+    min-width: 64px !important; min-height: 64px !important;
+    display: block !important; flex: none !important;
+  }
+  body[data-cam="cockpit"] #tokens { font-size: 14px; }
+  body[data-cam="cockpit"] #found { font-size: 10px; }
+  body[data-cam="cockpit"] #missionTarget { font-size: 12px; }
+  body[data-cam="cockpit"] #missionHint { font-size: 10px; }
+  body[data-cam="cockpit"] #missionStep { font-size: 10px; }
+  body[data-cam="cockpit"] #cdPlayer.cd-player { padding: 4px 6px; gap: 6px; }
+  body[data-cam="cockpit"] #cdPlayer.cd-player .cd-vol { display: none !important; }
+  body[data-cam="cockpit"] .cd-title { max-width: 90px; font-size: 11px; }
+  body[data-cam="cockpit"] #touchBtns { bottom: calc(24vh + env(safe-area-inset-bottom)); transform: scale(0.9); transform-origin: bottom right; }
+  body[data-cam="cockpit"] #stick { bottom: calc(22vh + env(safe-area-inset-bottom)); }
+  body[data-cam="chase"] #mission {
+    top: calc(54px + env(safe-area-inset-top));
+    left: 12px; right: calc(110px + env(safe-area-inset-right));
+  }
+  body[data-cam="chase"] #cdPlayer.cd-player {
+    top: calc(12px + env(safe-area-inset-top));
+    left: auto; right: calc(108px + env(safe-area-inset-right));
+  }
+  body[data-cam="chase"] #tokens { max-width: calc(100vw - 160px); }
+}
+
+
+/* =====================================================================
+   Alien tech cockpit layer
+   No human words on controls, no round buttons: glyphs, shards, hexes,
+   clipped panels, scanlines and pilot colored holographic glow
+   ===================================================================== */
+body { --glow: #5fd4ff; --glow2: #1ec8ff; --hull: #c9d6e2; --glow-soft: rgba(95,212,255,.35); --glow-faint: rgba(95,212,255,.12); }
+body[data-pilot="ipo"] { --glow: #ff7ac0; --glow2: #ff4fa8; --hull: #ffc2e1; --glow-soft: rgba(255,122,192,.38); --glow-faint: rgba(255,122,192,.12); }
+body[data-pilot="mj"] { --glow: #7fe8ff; --glow2: #39d0ff; --hull: #c4f3ff; --glow-soft: rgba(127,232,255,.38); --glow-faint: rgba(127,232,255,.12); }
+
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.glyph { width: 22px; height: 22px; display: block; flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 0 4px currentColor); }
+
+#hud {
+  --cut: 10px;
+  --bevel: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  --holo: linear-gradient(180deg, rgba(10,24,40,.78), rgba(4,12,22,.72));
+  --scan: repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px);
+}
+
+/* Shared holographic panel look for chase view floating readouts */
+#hud #tokens, #hud #mission, #hud #found, #hud #alt, #hud #discover {
+  border-radius: 0; border: 0; clip-path: var(--bevel);
+  background: var(--scan), linear-gradient(90deg, var(--glow-faint), transparent 40%), var(--holo);
+  box-shadow: inset 0 0 0 1px var(--glow-soft), inset 0 0 18px var(--glow-faint);
+}
+#hud #tokens { gap: 6px; padding: 6px 12px 6px 8px; }
+#hud .kdu-coin { width: 26px; height: 26px; border-radius: 0; background: none; box-shadow: none; color: var(--kdu); filter: drop-shadow(0 0 6px var(--kdu)); }
+#hud .kdu-coin::after { content: none; }
+#tokenCount { color: #e9fbff; text-shadow: 0 0 10px rgba(30,200,255,.7); font-variant-numeric: tabular-nums; }
+#tokens .unit { color: var(--kdu); text-shadow: 0 0 8px rgba(30,200,255,.6); }
+
+#mission #arrow { color: #ffd36b; font-size: 0; width: 18px; height: 18px; }
+#mission #arrow .glyph { width: 18px; height: 18px; }
+#found { gap: 6px; color: #ffe39a; }
+#found .glyph { width: 15px; height: 15px; color: #ffd36b; }
+#found b { color: #fff3cf; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Shared shard buttons (view, pause) */
+#hud .small-btn, #hud .cam-btn {
+  width: 46px; min-width: 0; height: 38px; padding: 0; border: 0; border-radius: 0;
+  display: grid; place-items: center; color: var(--glow); cursor: pointer;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  background: var(--scan), linear-gradient(160deg, rgba(255,255,255,.14), transparent 45%), linear-gradient(180deg, rgba(14,30,48,.9), rgba(4,10,18,.85));
+  box-shadow: inset 0 0 0 1px var(--glow-soft), inset 0 0 14px var(--glow-faint);
+  transition: filter .15s, transform .1s;
+}
+#hud .small-btn .glyph { width: 20px; height: 20px; }
+#hud .cam-btn[aria-pressed="true"] {
+  color: #fff; background: var(--scan), linear-gradient(160deg, rgba(255,255,255,.22), transparent 50%), linear-gradient(180deg, var(--glow2), rgba(6,16,28,.9) 92%);
+}
+#hud .small-btn:hover { filter: brightness(1.25); }
+#hud .small-btn:active { transform: translateY(1px) scale(.97); }
+#pilotBadge { border-radius: 0 !important; clip-path: polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%); box-shadow: none !important; background: var(--glow-soft); }
+#hudRail { gap: 8px; }
+
+/* ---------- Touch: holographic control pad and hex glyph pads ---------- */
+#stick {
+  border-radius: 0; border: 0; background: none; width: 150px; height: 150px;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  background:
+    var(--scan),
+    linear-gradient(var(--glow-faint), var(--glow-faint)),
+    radial-gradient(closest-side, transparent 62%, var(--glow-soft) 63% 65%, transparent 66%);
+  box-shadow: inset 0 0 0 2px var(--glow-soft), inset 0 0 30px var(--glow-faint);
+}
+#stick .stick-cross { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(50% - .5px), var(--glow-soft) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(0deg, transparent calc(50% - .5px), var(--glow-soft) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px));
+  opacity: .7; }
+#knob {
+  width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(135deg, #ffffff 0%, var(--hull) 30%, var(--glow) 55%, rgba(6,18,31,.9) 100%);
+  box-shadow: none; filter: drop-shadow(0 0 10px var(--glow));
+}
+.tbtn {
+  border-radius: 0; border: 0; color: var(--glow); display: grid; place-items: center; padding: 0;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: var(--scan, none), linear-gradient(160deg, rgba(255,255,255,.22), transparent 42%), linear-gradient(180deg, rgba(36,48,60,.85), rgba(8,14,22,.8));
+  box-shadow: inset 0 0 0 2px var(--glow-soft), inset 0 0 22px var(--glow-faint);
+}
+#touch { --scan: repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px); }
+.tbtn .glyph { width: 30px; height: 30px; }
+#btnBoost {
+  color: #ffd9b0;
+  clip-path: polygon(0 18%, 62% 18%, 62% 0, 100% 50%, 62% 100%, 62% 82%, 0 82%);
+  background: var(--scan), linear-gradient(160deg, #fbd3a8 0%, #c98149 30%, #8f4f22 58%, #3a2010 100%);
+  box-shadow: inset 0 0 18px rgba(255,190,120,.35);
+}
+#btnBoost .glyph { color: #fff1de; filter: drop-shadow(0 0 6px #ffb066); }
+.tbtn.active { filter: brightness(1.45); transform: scale(.94); }
+
+/* ---------- Sound crystal (was the CD player) ---------- */
+.cd-player {
+  border-radius: 0 !important; border: 0 !important; clip-path: var(--bevel);
+  background: var(--scan), linear-gradient(90deg, var(--glow-faint), transparent 60%), var(--holo) !important;
+  box-shadow: inset 0 0 0 1px var(--glow-soft), inset 0 0 18px var(--glow-faint) !important;
+  gap: 8px !important;
+}
+.cd-disc {
+  width: 40px; height: 44px; border-radius: 0; background: none !important; box-shadow: none !important;
+  display: grid; place-items: center; perspective: 120px; overflow: visible;
+}
+.cd-disc::after { content: none !important; }
+.cd-disc.spin { animation: none; }
+.crystal {
+  position: relative; width: 26px; height: 38px; display: block;
+  animation: crystal-float 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+.crystal .facet, .crystal .core { position: absolute; inset: 0; display: block; }
+.crystal .facet.a {
+  clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%);
+  background: linear-gradient(115deg, #ffffff 0%, var(--hull) 22%, var(--glow) 48%, var(--glow2) 70%, #0b1e33 100%);
+  background-size: 220% 100%; animation: crystal-turn 4.5s linear infinite;
+}
+.crystal .facet.b {
+  clip-path: polygon(50% 0, 72% 38%, 50% 100%, 28% 38%);
+  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.08) 60%);
+  mix-blend-mode: screen; animation: crystal-facet 4.5s linear infinite;
+}
+.crystal .core { inset: 40% 38% 36%; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #fff; opacity: .55; }
+.cd-disc.spin .crystal .facet.a, .cd-disc.spin .crystal .facet.b { animation-duration: 1.6s; }
+.cd-disc.spin .crystal .core { animation: crystal-pulse .52s ease-in-out infinite alternate; }
+@keyframes crystal-turn { from { background-position: 0 0; } to { background-position: 220% 0; } }
+@keyframes crystal-facet { 0% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.25) translateX(20%); opacity: .3; } 100% { transform: scaleX(1); opacity: .9; } }
+@keyframes crystal-float { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-2px); } }
+@keyframes crystal-pulse { from { opacity: .35; transform: scale(.8); } to { opacity: 1; transform: scale(1.25); } }
+
+.cd-wave { display: block; width: 96px; height: 24px; flex: 0 0 auto; }
+.cd-controls { gap: 2px !important; }
+.cd-btn, .cd-btn.cd-play {
+  width: 36px; height: 30px; border: 0; border-radius: 0; color: var(--glow); cursor: pointer; padding: 0;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: linear-gradient(160deg, rgba(255,255,255,.16), transparent 45%), rgba(10,24,40,.9);
+  box-shadow: inset 0 0 0 1px var(--glow-soft); display: grid; place-items: center;
+}
+.cd-btn .glyph { width: 17px; height: 17px; }
+.cd-btn.cd-play { width: 42px; color: #fff; background: linear-gradient(160deg, rgba(255,255,255,.25), transparent 50%), linear-gradient(180deg, var(--glow2), rgba(6,16,28,.95)); }
+.cd-btn.cd-play .glyph { width: 18px; height: 18px; }
+.cd-btn:hover { filter: brightness(1.25); }
+.cd-meta { gap: 5px !important; justify-content: center; }
+.cd-pips { display: flex; gap: 4px; flex-wrap: wrap; }
+.cd-pips i { width: 7px; height: 7px; display: block; transform: rotate(45deg); background: var(--glow-faint); box-shadow: inset 0 0 0 1px var(--glow-soft); }
+.cd-pips i.on { background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+.cd-vol { gap: 0 !important; }
+#cdVol, #volumeSlider { -webkit-appearance: none; appearance: none; height: 12px; background: transparent; cursor: pointer; }
+#cdVol::-webkit-slider-runnable-track, #volumeSlider::-webkit-slider-runnable-track {
+  height: 6px; background: repeating-linear-gradient(90deg, var(--glow-soft) 0 6px, transparent 6px 8px); }
+#cdVol::-moz-range-track, #volumeSlider::-moz-range-track { height: 6px; background: repeating-linear-gradient(90deg, var(--glow-soft) 0 6px, transparent 6px 8px); }
+#cdVol::-webkit-slider-thumb, #volumeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 10px; height: 16px; margin-top: -5px; border: 0; border-radius: 0;
+  background: var(--glow); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: 0 0 8px var(--glow); }
+#cdVol::-moz-range-thumb, #volumeSlider::-moz-range-thumb { width: 10px; height: 16px; border: 0; border-radius: 0; background: var(--glow); }
+#cdVol:disabled { opacity: .4; }
+
+/* Chase: compact crystal readout, controls appear when open (phone) */
+@media (max-width: 640px) { body[data-cam="chase"] #cdPlayer.cd-player:not(.open) .cd-wave { display: none; } }
+
+/* ---------- Gauges: glyph, number, segmented bar ---------- */
+.gauge {
+  grid-template-columns: auto auto auto; grid-template-rows: auto auto; column-gap: 4px; row-gap: 3px; align-items: center;
+  border-radius: 0 !important; border: 0 !important; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(180deg, var(--glow-faint), rgba(0,0,0,.25)) !important;
+  box-shadow: inset 0 0 0 1px var(--glow-soft);
+}
+.gauge .gauge-label { grid-column: auto; width: 14px; height: 14px; color: var(--glow); }
+.gauge-val { color: var(--kdu); text-shadow: 0 0 8px rgba(30,200,255,.6); }
+.gauge-bar { grid-column: 1 / -1; height: 4px; position: relative; display: block; min-width: 40px;
+  background: repeating-linear-gradient(90deg, var(--glow-faint) 0 5px, transparent 5px 7px); }
+.gauge-bar::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f, 0) * 100%);
+  background: repeating-linear-gradient(90deg, var(--kdu) 0 5px, transparent 5px 7px); filter: drop-shadow(0 0 3px var(--kdu)); transition: width .2s linear; }
+#alt .gauge:first-child .gauge-bar { --f: var(--alt-f, 0); }
+#alt .gauge:last-child .gauge-bar { --f: var(--spd-f, 0); }
+
+/* ---------- Cockpit: dark alien console instead of a silver dash ---------- */
+#dash { background: linear-gradient(180deg, transparent 0%, rgba(2,6,12,.35) 30%, rgba(2,6,12,.75) 60%); }
+#dash .dash-face {
+  border: 0 !important; border-radius: 0 !important;
+  clip-path: polygon(0 22px, 22px 0, 30% 0, calc(30% + 10px) 8px, calc(70% - 10px) 8px, 70% 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  padding-top: 14px;
+  background:
+    var(--scan),
+    linear-gradient(180deg, var(--glow-soft) 0 1px, transparent 1px),
+    radial-gradient(120% 90% at 50% 0%, var(--glow-faint), transparent 60%),
+    linear-gradient(180deg, rgba(14,24,36,.92), rgba(4,8,14,.96)) !important;
+  box-shadow: inset 0 2px 0 var(--glow-soft), inset 0 0 40px rgba(0,0,0,.6) !important;
+}
+#dash .dash-slot {
+  border: 0 !important; border-radius: 0 !important; clip-path: var(--bevel);
+  background: var(--scan), linear-gradient(180deg, var(--glow-faint), transparent 70%), rgba(2,8,16,.82) !important;
+  box-shadow: inset 0 0 0 1px var(--glow-soft), inset 0 0 16px var(--glow-faint) !important;
+}
+body[data-cam="cockpit"] #hud #tokens,
+body[data-cam="cockpit"] #hud #mission,
+body[data-cam="cockpit"] #hud #found,
+body[data-cam="cockpit"] #hud #alt,
+body[data-cam="cockpit"] #hud #cdPlayer.cd-player {
+  clip-path: none; background: transparent !important; box-shadow: none !important;
+}
+body[data-cam="cockpit"] #hud #cdPlayer.cd-player { padding: 0; }
+body[data-cam="cockpit"] #minimap {
+  border: 0 !important; border-radius: 0 !important;
+  clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%);
+}
+body[data-cam="cockpit"] #found { justify-content: center; gap: 5px; }
+body[data-cam="cockpit"] #found .glyph { width: 16px; height: 16px; }
+body[data-cam="cockpit"] #found b { font-size: 15px; }
+body[data-cam="cockpit"] .cd-wave { width: 120px; height: 30px; }
+body[data-cam="cockpit"] #hudRail { flex-direction: column; }
+
+/* Canopy: pilot tinted holographic frame instead of a soft vignette */
+#cockpitFx::before {
+  left: 0; right: 0; top: 0; height: 100%; border-radius: 0; filter: none; opacity: 1;
+  background:
+    linear-gradient(90deg, var(--glow-soft) 0 2px, transparent 2px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(-90deg, var(--glow-soft) 0 2px, transparent 2px) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 4px);
+}
+#cockpitFx::after { display: none; }
+#cockpitFx { background:
+  linear-gradient(90deg, var(--glow-faint), transparent 12%, transparent 88%, var(--glow-faint)),
+  radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(2,6,12,.35) 100%); box-shadow: none; }
+
+/* ---------- Pause menu engine sound glyph toggle ---------- */
+.engine-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px auto 4px; max-width: 320px; }
+.engine-row .volume-row { margin: 0; flex: 1; }
+.glyph-toggle {
+  width: 58px; height: 46px; flex: 0 0 auto; border: 0; cursor: pointer; display: grid; place-items: center; color: #1b1008;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(170deg, #fbd3a8 0%, #c98149 30%, #8f4f22 55%, #c07a43 78%, #f0b47c 100%);
+}
+.glyph-toggle .glyph { width: 26px; height: 26px; filter: none; }
+.glyph-toggle.off { color: #2a3036; background: linear-gradient(170deg, #f1f4f6 0%, #a8b2b9 35%, #6f7b83 58%, #a3adb4 80%, #dde3e7 100%); }
+.glyph-toggle.off .glyph { opacity: .45; }
+.glyph-toggle.off::after { content: ""; position: absolute; width: 34px; height: 2px; background: #2a3036; transform: rotate(-35deg); }
+.glyph-toggle { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .crystal, .crystal .facet, .crystal .core { animation: none !important; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+  #hud .small-btn, #hud .cam-btn { width: 42px; height: 34px; }
+  #hud .small-btn .glyph { width: 18px; height: 18px; }
+  #hud #tokens { padding: 5px 10px 5px 6px; }
+  #hud .kdu-coin { width: 22px; height: 22px; }
+  .tbtn .glyph { width: 26px; height: 26px; }
+  #cdPlayer.cd-player { border-radius: 0 !important; padding: 3px !important; }
+  #cdPlayer.cd-player.open { padding: 4px 8px 4px 4px !important; }
+  .cd-disc { width: 34px; height: 38px; }
+  .crystal { width: 22px; height: 32px; }
+  .cd-btn, .cd-btn.cd-play { width: 32px; height: 28px; }
+  .cd-btn.cd-play { width: 36px; }
+  body[data-cam="chase"] #cdPlayer.cd-player.open .cd-wave { display: none; }
+
+  body[data-cam="cockpit"] #found { font-size: 12px; flex-direction: column; gap: 2px; }
+  body[data-cam="cockpit"] #found b { font-size: 13px; }
+  body[data-cam="cockpit"] .cd-wave { width: 64px; height: 24px; }
+  body[data-cam="cockpit"] #cdPlayer .cd-meta { display: none !important; }
+  .gauge-bar { min-width: 0; }
+  .gauge .gauge-label { width: 12px; height: 12px; }
+}
+
+/* ---------- Layout polish for the alien dash ---------- */
+@media (min-width: 641px) {
+  #dash { height: min(30vh, 250px); }
+  #dash .dash-gauges { flex: 1 1 auto; max-width: none; width: auto; }
+  #dash .dash-gauges .gauge { padding: 6px 12px; }
+  #dash .dash-gauges .gauge-val { font-size: 20px; }
+  body[data-cam="cockpit"] #missionMeta { justify-content: flex-start; }
+  body[data-cam="cockpit"] #mission { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  body[data-cam="cockpit"] #missionTarget { margin: 0; }
+  body[data-cam="cockpit"] #missionHint { margin-top: 0; font-size: 13px; opacity: .85; }
+}
+@media (max-width: 640px) {
+  body[data-cam="cockpit"] #hud #cdPlayer.cd-player {
+    display: grid !important; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+    align-items: center; justify-items: center; column-gap: 4px !important; row-gap: 2px; height: 100%;
+  }
+  body[data-cam="cockpit"] #cdPlayer .cd-disc { grid-row: 1 / 3; }
+  body[data-cam="cockpit"] #cdPlayer .cd-wave { grid-column: 2; grid-row: 1; width: 100%; max-width: 110px; height: 20px; }
+  body[data-cam="cockpit"] #cdPlayer .cd-controls { grid-column: 2; grid-row: 2; }
+  body[data-cam="cockpit"] #cdPlayer .cd-btn { width: 30px; height: 26px; }
+  body[data-cam="cockpit"] #cdPlayer .cd-btn.cd-play { width: 34px; }
+  body[data-cam="cockpit"] #missionMeta { justify-content: flex-start; }
+}
+@media (min-width: 641px) {
+  #dash .dash-gauges .gauge { grid-template-columns: auto auto 1fr; justify-content: stretch; justify-items: start; column-gap: 8px; }
+  #dash .dash-gauges .gauge .gauge-label { width: 18px; height: 18px; }
+  #dash .dash-gauges .gauge-bar { height: 7px; width: 100%; }
+}
+@media (max-width: 640px) {
+  body[data-cam="cockpit"] #hud #cdPlayer.cd-player .cd-meta { display: none !important; }
+}
+
+/* ---------- Arrival cutscenes ---------- */
+#cineBars, #coinFx, #skipBtn { display: none; }
+#cineBars .bar { position: absolute; left: 0; right: 0; height: 7vh; background: linear-gradient(var(--dir, 180deg), rgba(2,6,12,.92), rgba(2,6,12,.6) 70%, transparent);
+  transform: scaleY(0); transition: transform .35s ease; z-index: 7; pointer-events: none; }
+#cineBars .bar.top { top: 0; transform-origin: top; }
+#cineBars .bar.bottom { bottom: 0; transform-origin: bottom; --dir: 0deg; }
+body.cutscene #cineBars { display: block; }
+body.cine-wide #cineBars .bar { transform: scaleY(1); }
+body.cutscene #touch { display: none !important; }
+body.cutscene #mission, body.cutscene #cdPlayer, body.cutscene #beam, body.cutscene #discover { opacity: 0; transition: opacity .25s; }
+body.cutscene #dash .dash-slot:not([data-slot="tokens"]) { opacity: .18; transition: opacity .3s; }
+body.cutscene.cine-wide #cockpitFx { opacity: 0; }
+#cockpitFx { transition: opacity .3s; }
+body.cutscene #tokens { z-index: 9; }
+body.cutscene #dash { z-index: 8; }
+
+#coinFx { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+body.cutscene #coinFx { display: block; }
+.fx-coin { position: absolute; left: 0; top: 0; width: 30px; height: 30px; color: var(--kdu); opacity: 0; will-change: transform;
+  filter: drop-shadow(0 0 8px var(--kdu)) drop-shadow(0 0 3px #fff); }
+.fx-coin .glyph { width: 100%; height: 100%; filter: none; }
+
+#skipBtn {
+  position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(7vh + 12px + env(safe-area-inset-bottom)); z-index: 11;
+  width: 46px; height: 34px; border: 0; padding: 0; color: var(--glow); cursor: pointer; pointer-events: auto;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); place-items: center;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(14,30,48,.9), rgba(4,10,18,.85));
+  box-shadow: inset 0 0 0 1px var(--glow-soft); animation: skip-blink 1.4s ease-in-out infinite;
+}
+#skipBtn .glyph { width: 20px; height: 20px; }
+body.cutscene #skipBtn { display: grid; }
+body.cutscene[data-cam="cockpit"] #skipBtn { bottom: calc(min(30vh, 250px) + 12px); }
+@keyframes skip-blink { 50% { opacity: .55; } }
+#deliveryReward { z-index: 10; }
+body.cutscene #toast { top: 24%; }
+
+.cut-row { margin-top: 10px; justify-content: flex-start; max-width: 320px; }
+.cut-label { font-size: 15px; font-weight: 700; color: #eaf6ff; }
+@media (max-width: 640px) {
+  body.cutscene[data-cam="cockpit"] #skipBtn { bottom: calc(min(22vh, 175px) + 12px); }
+}
+@media (prefers-reduced-motion: reduce) { #skipBtn { animation: none; } }
+
+/* During the wide shot the cockpit dash slides down to just its top strip */
+#dash { transition: transform .4s ease; }
+body.cutscene.cine-wide #dash { transform: translateY(52%); }
+body.cutscene.cine-wide[data-cam="cockpit"] #skipBtn { bottom: calc(min(30vh, 250px) * .48 + 12px); }
+@media (max-width: 640px) {
+  body[data-cam="cockpit"] #tokens .unit { display: none; }
+  body.cutscene.cine-wide[data-cam="cockpit"] #skipBtn { bottom: calc(min(22vh, 175px) * .48 + 12px); }
+}
+body.cutscene #hudRail { z-index: 11; }
+
+/* ---------- Thank-you transmission clip ---------- */
+.clip-fx { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; pointer-events: none;
+  filter: drop-shadow(0 0 16px var(--glow-soft)) drop-shadow(0 0 2px var(--glow)); }
+.clip-fx[hidden] { display: none !important; }
+.clip-frame {
+  --c: 18px;
+  position: relative; height: min(76vh, 720px); aspect-ratio: 9 / 16; max-width: 92vw; padding: 5px;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  background: linear-gradient(160deg, var(--glow), rgba(4,10,18,.9) 30%, rgba(4,10,18,.9) 70%, var(--glow));
+  animation: holo-in .42s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.clip-frame video {
+  display: block; width: 100%; height: 100%; object-fit: cover; background: #02060c;
+  clip-path: polygon(calc(var(--c) - 4px) 0, calc(100% - var(--c) + 4px) 0, 100% calc(var(--c) - 4px), 100% calc(100% - var(--c) + 4px), calc(100% - var(--c) + 4px) 100%, calc(var(--c) - 4px) 100%, 0 calc(100% - var(--c) + 4px), 0 calc(var(--c) - 4px));
+}
+.clip-scan { position: absolute; inset: 5px; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--glow-faint), transparent 18%, transparent 82%, var(--glow-faint));
+  mix-blend-mode: screen; animation: holo-flicker 3.2s steps(1) infinite; }
+.clip-scan::after { content: ""; position: absolute; left: 0; right: 0; height: 18%; top: -18%;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.07), transparent); animation: holo-sweep 2.6s linear infinite; }
+.clip-head { position: absolute; top: 12px; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: center; color: var(--glow); pointer-events: none; }
+.clip-head .glyph { width: 20px; height: 20px; color: var(--kdu); }
+.clip-sig { display: flex; align-items: flex-end; gap: 3px; height: 14px; }
+.clip-sig b { width: 4px; background: var(--glow); box-shadow: 0 0 6px var(--glow); animation: sig 1.1s ease-in-out infinite; }
+.clip-sig b:nth-child(1) { height: 30%; } .clip-sig b:nth-child(2) { height: 55%; animation-delay: .15s; }
+.clip-sig b:nth-child(3) { height: 80%; animation-delay: .3s; } .clip-sig b:nth-child(4) { height: 100%; animation-delay: .45s; }
+.clip-sound {
+  position: absolute; right: 18px; bottom: 18px; width: 64px; height: 54px; border: 0; padding: 0; cursor: pointer; pointer-events: auto;
+  display: grid; place-items: center; color: #1b1008;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(170deg, #fbd3a8 0%, #c98149 30%, #8f4f22 55%, #c07a43 78%, #f0b47c 100%);
+  animation: skip-blink 1.2s ease-in-out infinite;
+}
+.clip-sound[hidden] { display: none; }
+.clip-sound .glyph { width: 28px; height: 28px; filter: none; }
+.clip-fx.closing .clip-frame { animation: holo-out .25s ease-in both; }
+@keyframes holo-in { 0% { transform: scale(1.08, .02); opacity: 0; } 35% { transform: scale(1.02, .03); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes holo-out { to { transform: scale(1.06, .02); opacity: 0; } }
+@keyframes holo-flicker { 0%, 100% { opacity: 1; } 47% { opacity: .75; } 48% { opacity: 1; } 83% { opacity: .85; } }
+@keyframes holo-sweep { to { top: 118%; } }
+@keyframes sig { 50% { opacity: .35; } }
+@media (max-width: 640px) {
+  .clip-frame { --c: 16px; height: auto; width: min(90vw, calc(74vh * 9 / 16)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clip-frame, .clip-fx.closing .clip-frame, .clip-scan, .clip-scan::after, .clip-sig b, .clip-sound { animation: none; }
+}
+@media (max-width: 640px) {
+  /* keep the pause rail clear of the transmission frame */
+  body.clip-on #hudRail { top: calc(10px + env(safe-area-inset-top)) !important; flex-direction: row !important; gap: 8px; }
+  body.clip-on #hudRail #pilotBadge { width: 32px; height: 32px; }
+}
+
+/* =====================================================================
+   Job offer board (gig style, alien tech)
+   ===================================================================== */
+#pause, #select { z-index: 30; }
+#jobBoard { position: fixed; inset: 0; z-index: 20; display: grid; justify-items: center; align-items: start; overflow-y: auto;
+  padding: calc(64px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 50% 35%, rgba(4,20,36,.35), rgba(2,8,16,.72)); }
+#jobBoard.hidden { display: none; }
+body[data-cam="cockpit"] #jobBoard { bottom: min(30vh, 250px); padding-top: calc(18px + env(safe-area-inset-top)); }
+body.jobboard #touch, body.jobboard #beam { display: none !important; }
+body.jobboard[data-cam="chase"] #mission { opacity: 0; }
+#mission.idle #arrow { visibility: hidden; }
+.jb-panel { width: min(960px, 100%); --cut: 14px;
+  --bevel: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
+.jb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 12px; }
+.jb-head h2 { margin: 0; font-size: clamp(22px, 4.2vw, 30px); color: #eaf6ff; text-shadow: 0 0 14px var(--glow-soft); }
+.jb-reroll { position: relative; width: 56px; height: 48px; border: 0; padding: 0; cursor: pointer; color: var(--glow);
+  display: grid; place-items: center; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(0deg, rgba(255,255,255,.08) calc(var(--cool, 0) * 100%), transparent 0), var(--scan, none),
+    linear-gradient(160deg, rgba(255,255,255,.16), transparent 45%), linear-gradient(180deg, rgba(14,30,48,.95), rgba(4,10,18,.9));
+  box-shadow: inset 0 0 0 1px var(--glow-soft), inset 0 0 16px var(--glow-faint); transition: filter .15s, transform .1s; }
+.jb-reroll .glyph { width: 24px; height: 24px; }
+.jb-reroll:hover:not(:disabled) { filter: brightness(1.3); }
+.jb-reroll:active:not(:disabled) { transform: scale(.94); }
+.jb-reroll:disabled { cursor: default; color: rgba(160,190,210,.55); }
+.jb-reroll:disabled .glyph { opacity: .35; }
+.jb-cool { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #eaf6ff; font-variant-numeric: tabular-nums; }
+.jb-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.jb-card { position: relative; text-align: left; color: #eaf6ff; border: 0; cursor: pointer; font: inherit;
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "key route pay" "key meta meta" "key pkg tag";
+  align-content: start;
+  gap: 6px 12px; align-items: center; padding: 14px 16px 14px 12px; clip-path: var(--bevel);
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, var(--glow-faint), transparent 45%), linear-gradient(180deg, rgba(10,24,40,.92), rgba(4,12,22,.9));
+  box-shadow: inset 0 0 0 1px var(--glow-soft), inset 0 0 22px var(--glow-faint); transition: filter .15s, transform .12s; }
+.jb-card:hover, .jb-card:focus-visible { filter: brightness(1.22); transform: translateY(-2px); outline: none; box-shadow: inset 0 0 0 2px var(--glow), inset 0 0 26px var(--glow-soft); }
+.jb-card:active { transform: scale(.985); }
+.jb-key { grid-area: key; align-self: stretch; width: 34px; display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #04121e;
+  background: linear-gradient(180deg, var(--glow), var(--glow2)); clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); min-height: 54px; }
+.jb-route { grid-area: route; display: grid; grid-template-columns: 16px 1fr; gap: 2px 6px; align-items: center; min-width: 0; }
+.jb-route::before { content: ""; width: 8px; height: 8px; justify-self: center; background: #ffc46b; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: 0 0 6px #ffc46b; }
+.jb-route .jb-to { grid-column: 1; grid-row: 2; }
+.jb-stop { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.jb-stop.drop { grid-column: 2; grid-row: 2; }
+.jb-stop b { font-size: 15px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.jb-stop i { font-style: normal; font-size: 12px; opacity: .7; white-space: nowrap; flex: 0 0 auto; }
+.jb-stop.pick b { color: #ffd59a; }
+.jb-stop.drop b { color: #a6ffd0; }
+.jb-to { width: 16px; height: 16px; color: var(--glow); flex: 0 0 auto; }
+.jb-pay { grid-area: pay; display: flex; align-items: center; gap: 4px; color: var(--kdu); justify-self: end; }
+.jb-pay .glyph { width: 20px; height: 20px; filter: drop-shadow(0 0 6px var(--kdu)); }
+.jb-pay b { font-size: 26px; font-weight: 900; color: #e9fbff; text-shadow: 0 0 12px rgba(30,200,255,.75); font-variant-numeric: tabular-nums; }
+.jb-pay small { font-size: 12px; font-weight: 800; }
+.jb-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: #bfe6ff; font-variant-numeric: tabular-nums; }
+.jb-meta span + span::before { content: "·"; margin-right: 12px; opacity: .5; }
+.jb-pkg { grid-area: pkg; font-size: 13px; opacity: .85; min-width: 0; }
+.jb-card.cp .jb-pkg, .jb-card.rf .jb-pkg { display: flex; align-items: center; gap: 8px; opacity: 1; }
+.jb-card.cp .jb-pkg { color: #ffe4f2; }
+.cp-icon { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 8px rgba(255, 160, 210, .45); background: #0a1220; }
+.jb-card.rf .jb-pkg { color: #ffe7a0; }
+.rf-fruit { width: 30px; height: 35px; flex: none; filter: drop-shadow(0 0 4px rgba(245, 194, 48, .55)); }
+.jb-pay .kdu-mark { width: 22px; height: 22px; flex: none; object-fit: contain; filter: drop-shadow(0 0 6px rgba(30, 200, 255, .8)); }
+.kdu-mark { object-fit: contain; filter: drop-shadow(0 0 6px rgba(30, 200, 255, .75)); }
+.kdu-mark.hud { width: 28px; height: 28px; flex: none; }
+.fx-coin .kdu-mark { width: 22px; height: 22px; }
+.jb-tag { grid-area: tag; justify-self: end; font-size: 12px; font-weight: 800; padding: 3px 10px; color: #1a1204;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.jb-tag.rush { background: linear-gradient(180deg, #ffd36b, #ffaa2b); }
+.jb-tag.fragile { background: linear-gradient(180deg, #e2c9ff, #b58cff); }
+.jb-tag.moving { background: linear-gradient(180deg, #8fe6ff, #1ec8ff); }
+.jb-card.tag-rush { box-shadow: inset 0 0 0 1px rgba(255,200,90,.6), inset 0 0 22px rgba(255,190,80,.14); }
+@media (max-width: 640px) {
+  #jobBoard { padding-top: calc(58px + env(safe-area-inset-top)); }
+  .jb-cards { grid-template-columns: 1fr; gap: 9px; }
+  .jb-card { padding: 11px 12px 11px 10px; gap: 4px 10px; }
+  .jb-key { width: 28px; min-height: 46px; font-size: 16px; }
+  .jb-pay b { font-size: 22px; }
+  .jb-stop { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+  .jb-stop b { font-size: 14px; white-space: normal; }
+  .jb-meta, .jb-pkg { font-size: 12px; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  body[data-cam="cockpit"] #jobBoard { bottom: 0; z-index: 21; }
+}
+
+/* "+N" ring pops */
+#ringPops { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+.ring-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 4px;
+  opacity: 0; color: var(--kdu); font-weight: 900; white-space: nowrap; }
+.ring-pop .glyph { width: 22px; height: 22px; }
+.ring-pop b { font-size: 32px; color: #fff; text-shadow: 0 0 3px rgba(0,10,20,.9), 0 0 14px currentColor, 0 2px 0 rgba(0,0,0,.5); }
+.ring-pop i { font-style: normal; font-size: 16px; padding: 1px 7px; color: #04121e; background: currentColor; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.ring-pop i { background: #eaf6ff; }
+.ring-pop em { font-style: normal; font-size: 15px; margin-left: 4px; color: #fff3cf; text-shadow: 0 0 10px #ffb43a; }
+.ring-pop.tier-blue { color: #1ec8ff; }
+.ring-pop.tier-green { color: #39ff9e; }
+.ring-pop.tier-gold { color: #ffc94a; }
+.ring-pop.tier-prism { color: #ff6ad5; }
+.ring-pop.tier-prism b { background: linear-gradient(90deg, #ff6ad5, #ffd36b, #6affc8, #6ab8ff, #c86aff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 8px rgba(255,120,220,.8)); }
+.ring-pop.on { animation: ringPop 1.1s ease-out forwards; }
+@keyframes ringPop {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  30% { opacity: 1; transform: translate(-50%, -55%) scale(1); }
+  70% { opacity: 1; transform: translate(-50%, -110%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -160%) scale(.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-pop.on { animation: ringPopCalm 1.1s linear forwards; }
+  @keyframes ringPopCalm { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  .jb-card:hover { transform: none; }
+}
+
+/* White-out when the saucer flies through a cloud (opacity set from main.js) */
+.cloud-veil{position:fixed;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 55%,rgba(245,249,252,.75),rgba(230,240,248,.95));transition:opacity .15s linear}
+
+/* Regulars: job board pips, Ohana special offers, greeter, shift summary */
+.jb-pips { display: inline-flex; gap: 1px; margin-left: 6px; vertical-align: middle; }
+.jb-pips .glyph { width: 11px; height: 11px; color: rgba(180, 210, 230, .28); }
+.jb-pips .glyph.on { color: var(--kdu); filter: drop-shadow(0 0 4px var(--kdu)); }
+.jb-card.special { box-shadow: inset 0 0 0 1px rgba(201, 129, 73, .7), inset 0 0 22px rgba(201, 129, 73, .16); }
+.jb-tag.special { background: linear-gradient(180deg, #f0c08a, #c98149); color: #2a1406; font-weight: 700; text-transform: none; letter-spacing: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jb-home { display: block; width: 100%; margin: 14px 0 0; padding: 12px 18px; border: 0; cursor: pointer; font: inherit; font-weight: 800; font-size: 16px; color: #2a1406;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  background: linear-gradient(170deg, #fbd3a8 0%, #c98149 30%, #8f4f22 55%, #c07a43 78%, #f0b47c 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+.jb-home.hidden { display: none; }
+.jb-home:hover { filter: brightness(1.12); }
+.jb-home:active { transform: scale(.985); }
+
+#greeter, #shiftSummary { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(10,60,110,.55), rgba(3,10,20,.88)); }
+#greeter.hidden, #shiftSummary.hidden { display: none; }
+body.greeter #touch, body.shift-summary #touch, body.greeter #beam, body.shift-summary #beam { display: none !important; }
+
+.gr-panel, .ss-panel { --cut: 16px; width: min(460px, 100%);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(10,24,40,.95), rgba(4,12,22,.94));
+  box-shadow: inset 0 0 0 1px var(--glow-soft), inset 0 0 28px var(--glow-faint); color: #eaf6ff; }
+.gr-panel { display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; padding: 22px 22px 16px; align-items: center; }
+.gr-panel img { width: 112px; height: 112px; object-fit: contain; background: rgba(4,12,22,.6);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
+.gr-panel img.blank { display: none; }
+.gr-copy { min-width: 0; }
+#grTier { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--kdu); text-transform: none; letter-spacing: 0; display: flex; align-items: center; gap: 6px; }
+#grTier .jb-pips .glyph { width: 12px; height: 12px; }
+#grName { margin: 0 0 8px; font-size: clamp(22px, 6vw, 30px); color: #eaf6ff; text-shadow: 0 0 14px var(--glow-soft); }
+#grLine { margin: 0; font-size: 16px; line-height: 1.4; opacity: .92; }
+.gr-hint { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; font-size: 13px; opacity: .65; }
+.ss-panel { padding: 24px 24px 20px; text-align: center; }
+.ss-panel h2 { margin: 0 0 14px; font-size: clamp(24px, 5vw, 32px); color: #eaf6ff; text-shadow: 0 0 14px var(--glow-soft); }
+.ss-stats { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; text-align: left; }
+.ss-stats li { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding: 6px 2px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ss-stats b { color: #e9fbff; font-variant-numeric: tabular-nums; }
+.ss-pay { margin: 8px 0 16px; font-size: 22px; font-weight: 800; color: var(--kdu); text-shadow: 0 0 12px rgba(30,200,255,.6); }
+.ss-panel .metal-btn { clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); border-radius: 0; }
+@media (max-width: 640px) {
+  .gr-panel { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 18px 16px 14px; }
+  .gr-panel img { width: 132px; height: 132px; }
+  #grTier { justify-content: center; }
+  .ss-panel { padding: 20px 16px 16px; }
+}
+
+/* Rain on the glass while flying through a shower (opacity set from main.js) */
+.rain-veil{position:fixed;inset:0;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(103deg,rgba(210,225,240,0) 0 9px,rgba(210,225,240,.28) 9px 10px,rgba(210,225,240,0) 10px 23px),
+    linear-gradient(rgba(120,135,155,.28),rgba(120,135,155,.28));
+  background-size:140px 220px,100% 100%;animation:rainfall .35s linear infinite}
+@keyframes rainfall{to{background-position:-40px 220px,0 0}}
+@media (prefers-reduced-motion: reduce){.rain-veil{animation:none}}
+
+/* Start screen game mode picker */
+.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 16px}
+.mode-btn{font:inherit;font-weight:700;font-size:14px;line-height:1.15;color:#d9e3ea;padding:0 0 8px;border:0;cursor:pointer;display:flex;flex-direction:column;gap:7px;align-items:stretch;
+  background:linear-gradient(180deg,#5c6670,#3a424b);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);opacity:.72;transition:opacity .15s,transform .15s}
+.mode-btn img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;filter:saturate(.75)}
+.mode-btn span{padding:0 4px}
+.mode-btn.on{opacity:1;color:#fff;background:linear-gradient(180deg,#c98a4b,#8a5426);box-shadow:inset 0 0 0 2px rgba(30,200,255,.7);transform:translateY(-2px)}
+.mode-btn.on img{filter:none}
+.mode-btn:focus-visible{outline:2px solid #1ec8ff;outline-offset:2px}
+
+/* Defend the island: the fire glyph only shows in that mode, and a brief shield shimmer on a hit */
+.tbtn.tfire{display:none}
+body[data-mode="defend"] .tbtn.tfire{display:grid}
+.tbtn.tfire .armed-glyph{display:none}
+.tbtn.tfire.armed{border-color:#ffc94d;color:#ffc94d;box-shadow:0 0 18px #ffc94daa,inset 0 0 12px #ffc94d55}
+.tbtn.tfire.armed .glyph{display:none}.tbtn.tfire.armed .armed-glyph{display:block}
+/* target lock: a hex reticle that rides on the runner, brackets close in as the lock builds */
+#lockRet{position:fixed;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;z-index:6;display:none;--p:0;color:#7fe6ff}
+#lockRet.on{display:block}
+#lockRet svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px currentColor)}
+#lockRet .lr-hex{fill:none;stroke:currentColor;stroke-width:2;opacity:.45}
+#lockRet .lr-fill{fill:none;stroke:currentColor;stroke-width:5;stroke-dasharray:calc(var(--p) * 100) 100}
+#lockRet .lr-br path{fill:none;stroke:currentColor;stroke-width:3}
+#lockRet .lr-br{transform:scale(calc(1.5 - var(--p) * 0.5));transition:transform .08s linear}
+#lockRet .lr-msl{color:currentColor;fill:currentColor;opacity:0}
+#lockRet.locked{color:#ffc94d}
+#lockRet.locked .lr-msl{opacity:1}
+#lockRet.locked svg{animation:lockpulse .5s ease-in-out infinite alternate}
+@keyframes lockpulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+@media (prefers-reduced-motion: reduce){#lockRet.locked svg{animation:none}#lockRet .lr-br{transition:none}}
+body.hit #game{animation:shieldhit .35s ease-out}
+@keyframes shieldhit{0%{filter:brightness(1.6) saturate(1.4) hue-rotate(-20deg)}100%{filter:none}}
+@media (prefers-reduced-motion: reduce){body.hit #game{animation:none}}
+
+/* Title art: the cover splash on load, and its title strip on the start screen */
+.title-art{margin:0 auto 6px;line-height:0}
+.title-art img{width:min(100%,420px);height:auto;--fade:linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:var(--fade);mask-image:var(--fade);-webkit-mask-composite:source-in;mask-composite:intersect}
+#menu{isolation:isolate}
+#menu::before{content:'';position:absolute;inset:-30px;z-index:-1;background:linear-gradient(180deg,rgba(3,10,20,.6),rgba(3,10,20,.92) 60%),url(/art/title-cover.webp) center 30%/cover;filter:blur(8px)}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#06121f;cursor:pointer;overflow:hidden;transition:opacity .45s ease}
+#splash .splash-bg{position:absolute;inset:-40px;background:url(/art/title-cover.webp) center/cover;filter:blur(28px) brightness(.6)}
+#splash img{position:relative;height:100%;width:100%;object-fit:contain}
+#splash .splash-go{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;width:44px;height:44px;margin-left:-22px;color:#1ec8ff;filter:drop-shadow(0 0 8px #1ec8ff);animation:splashgo 1.2s ease-in-out infinite}
+@keyframes splashgo{50%{transform:translateY(6px);opacity:.6}}
+#splash.out{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){#splash .splash-go{animation:none}#splash{transition:none}}
+
+/* Shift summary: home at the farm at sunset */
+.ss-art{display:block;width:calc(100% + 48px);margin:-24px -24px 14px;height:auto;aspect-ratio:1000/954;max-height:42vh;object-fit:cover;object-position:50% 60%;
+  -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+
+/* Pilot select: the three saucers waiting on the farm pad at sunset */
+.overlay#select{background:linear-gradient(180deg,rgba(3,10,20,.82),rgba(3,10,20,.5) 45%,rgba(3,10,20,.78)),#06121f url(/art/hangar.webp) center 55%/cover no-repeat}
+
+/* ---------- Desktop pass: wide windows and keyboard hints ---------- */
+#splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#keyHints{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;z-index:6;pointer-events:none;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:min(94vw,1180px);padding:9px 16px;
+  font-size:14px;color:#d9eef8;background:rgba(4,10,18,.72);border:1px solid var(--glow-soft,rgba(30,200,255,.3));
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%,0 12px);transition:opacity .4s ease}
+#keyHints .kh{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#keyHints .kh-keys{display:inline-flex;gap:3px}
+#keyHints kbd{font:600 12px/1 inherit;font-family:inherit;min-width:22px;padding:4px 6px;text-align:center;color:#fff;
+  background:linear-gradient(180deg,rgba(30,200,255,.22),rgba(30,200,255,.08));border:1px solid rgba(30,200,255,.55);border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+#keyHints .kh-dim{opacity:.6}
+#keyHints .kh-mode{display:none}
+body[data-mode="deliver"] #keyHints .kh-deliver,body[data-mode="defend"] #keyHints .kh-defend{display:inline-flex}
+body[data-cam="cockpit"] #keyHints{bottom:calc(min(28vh,240px) + 12px)}
+body.jobboard #keyHints,body.cutscene #keyHints,body.clip-on #keyHints,body.greeter #keyHints,body.shift-summary #keyHints{opacity:0}
+@media (prefers-reduced-motion: reduce){#keyHints{transition:none}}
+/* Cockpit console: don't stretch edge to edge on wide screens */
+@media (min-width:1200px){#dash .dash-face{max-width:1180px;margin:0 auto}}
+/* Start screen: a little roomier on big monitors */
+@media (min-width:1200px) and (min-height:820px){#menu .panel{max-width:640px}}
+
+/* Desktop bubble dome: side windows, ribs, glass and console lights (cockpit view, wide non-touch windows) */
+#domeFx { display: none; pointer-events: none; position: absolute; inset: 0; z-index: 2; transition: opacity .3s; --strip-w: 46vh; --side-w: calc((100vw - var(--strip-w)) / 2); --lt: 30, 200, 255; }
+body.dome[data-cam="cockpit"] #domeFx { display: block; }
+body.dome[data-cam="cockpit"] #cockpitFx { display: none; }
+body.cutscene.cine-wide #domeFx { opacity: 0; }
+body[data-pilot="ipo"] #domeFx { --lt: 255, 118, 180; }
+body[data-pilot="mj"] #domeFx { --lt: 117, 207, 255; }
+#domeFx .dome-glass {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4,10,18,.55) 0%, rgba(4,10,18,.16) 14%, transparent 30%, transparent 70%, rgba(4,10,18,.16) 86%, rgba(4,10,18,.55) 100%),
+    linear-gradient(112deg, transparent 0 18%, rgba(255,255,255,.05) 19% 21%, transparent 22%),
+    linear-gradient(68deg, transparent 0 78%, rgba(255,255,255,.05) 79% 81%, transparent 82%),
+    linear-gradient(180deg, rgba(4,10,18,.3), transparent 14%);
+  box-shadow: inset 0 0 90px rgba(var(--lt), .16);
+}
+#domeFx .dome-ribs { position: absolute; top: 0; bottom: 0; width: var(--side-w); overflow: visible; }
+#domeFx .dome-ribs-l { left: 0; }
+#domeFx .dome-ribs-r { right: 0; }
+#domeFx .dome-ribs path {
+  fill: none; stroke: rgba(150,166,180,.34); stroke-width: 2px; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgba(var(--lt), .25));
+}
+#domeFx .dome-ribs path:first-child { stroke: rgba(190,204,216,.5); stroke-width: 3px; }
+#domeLights {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(min(28vh, 240px) + 6px);
+  display: flex; gap: 12px; padding: 0 16px;
+  --tone: var(--lt);
+}
+#domeLights[data-tone="near"] { --tone: 255, 190, 80; }
+#domeLights[data-tone="hurt"] { --tone: 255, 214, 130; }
+#domeLights i {
+  --lv: 0; display: block; width: 22px; height: 4px; border-radius: 2px;
+  background: rgb(var(--tone));
+  opacity: calc(.2 + var(--lv) * .8);
+  box-shadow: 0 0 calc(2px + var(--lv) * 12px) rgba(var(--tone), calc(.3 + var(--lv) * .6));
+}
