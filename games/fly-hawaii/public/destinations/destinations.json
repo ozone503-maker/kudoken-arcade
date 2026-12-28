@@ -1,0 +1,556 @@
+{
+  "about": "Places jobs pick up from and deliver to. One entry per business with its own exact lat/lon (WGS84). See docs/destinations.md for fields, including greeterLines and local.tierLines. Add one with: node scripts/add-destination.mjs \"Name\" \"address or lat,lon\"",
+  "greeterLines": {
+    "stranger": [
+      "Ho, first time at this stop? Mahalo for coming",
+      "Appreciate you flying out. Here is your drop",
+      "New face! Welcome. We been waiting on this"
+    ],
+    "familiar": [
+      "Eh, good to see you again. Mahalo plenty",
+      "You getting the hang of these hills",
+      "Back already? We like that"
+    ],
+    "regular": [
+      "Our regular! We set this aside for you",
+      "Knew you would make it. Kudokens coming your way",
+      "You one of us now. Mahalo for always showing up"
+    ],
+    "ohana": [
+      "Family! Whatever you need, you got it",
+      "Ohana rate today. Come back anytime, yeah?",
+      "You family now. Come eat after you land the next one"
+    ]
+  },
+  "destinations": [
+    {
+      "id": "flashtown-hq",
+      "name": "FlashTown HQ",
+      "town": "Mountain View",
+      "kind": "hq",
+      "lat": 19.48148,
+      "lon": -155.098468,
+      "sponsor": false,
+      "packageHint": "a crate of KDU tokens",
+      "source": "Jessie's Google Maps pin, 2026-11-09",
+      "local": {
+        "name": "Noa",
+        "portrait": "farmhand.webp",
+        "lines": [
+          "Ho, the cats been waiting on this!",
+          "Mahalo, you made it up the hill.",
+          "Here, Kudokens for you."
+        ],
+        "tierLines": {
+          "stranger": [
+            "Ho, the cats been waiting on this!",
+            "First run of the shift? Land easy, the driveway is short."
+          ],
+          "familiar": [
+            "Welcome back up the hill. The cats missed you.",
+            "Mahalo, you made it home."
+          ],
+          "regular": [
+            "Our pilot! Come in, I have fruit set aside.",
+            "Good to have you back at FlashTown."
+          ],
+          "ohana": [
+            "Family is home. Whatever you need, we got you.",
+            "Stay as long as you like. This is your pad now."
+          ]
+        }
+      },
+      "packages": [
+        "a crate of fresh lilikoʻi",
+        "a box of FlashTown berries",
+        "a sack of cat food"
+      ]
+    },
+    {
+      "id": "brobots-space-factory",
+      "name": "Brobots Space Factory",
+      "town": "FlashTown",
+      "kind": "own",
+      "lat": 19.48148,
+      "lon": -155.098468,
+      "sponsor": false,
+      "source": "Same property as FlashTown HQ (Jessie's Google Maps pin, 2026-11-09). Real overhead photo of the property: public/art/flashtown-aerial.json",
+      "note": "Shares the FlashTown HQ pin. Move it onto the factory building itself when Jessie points it out",
+      "packages": [
+        "a case of Fruity Puppy jars",
+        "a crate of Brobots parts",
+        "a sealed Brobots order"
+      ]
+    },
+    {
+      "id": "kona-farmers-market",
+      "name": "Kona Farmers Market",
+      "town": "Kailua-Kona",
+      "kind": "market",
+      "lat": 19.637213,
+      "lon": -155.991901,
+      "address": "75-5767 Aliʻi Dr, Kailua-Kona, HI 96740 (corner of Aliʻi Dr and Hualālai Rd)",
+      "website": "https://www.konafarmersmarket.com/",
+      "hours": "Wed to Sun 7am to 4pm",
+      "sponsor": false,
+      "packageHint": "a crate of fresh produce",
+      "source": "https://www.openstreetmap.org/node/8307558646",
+      "local": {
+        "name": "Uncle Keola",
+        "portrait": "mac-nut-farmer.webp",
+        "lines": [
+          "Eh, you made it down Aliʻi with all that? Nice flying!",
+          "Mahalo plenty, the tourists been asking all morning.",
+          "Kudokens for you. Come try the coffee, on the house."
+        ]
+      },
+      "packages": [
+        "sacks of Kona coffee cherry",
+        "a crate of mac nuts",
+        "fresh lei for the stand"
+      ]
+    },
+    {
+      "id": "kona-commons",
+      "name": "Kona Commons",
+      "town": "Kailua-Kona",
+      "kind": "mall",
+      "lat": 19.650076,
+      "lon": -156.004391,
+      "address": "74-5444 Makala Blvd, Kailua-Kona, HI 96740",
+      "website": "https://www.konacommons.com/",
+      "hours": "Store hours vary, about 8am to 10pm",
+      "sponsor": false,
+      "source": "https://www.openstreetmap.org/way/198255842",
+      "local": {
+        "name": "DJ Koa",
+        "portrait": "dj.webp",
+        "lines": [
+          "Just in time for the drop!",
+          "Mahalo, the crowd going love this.",
+          "Kudokens for you, keep it moving."
+        ]
+      }
+    },
+    {
+      "id": "keauhou-shopping-center",
+      "name": "Keauhou Shopping Center",
+      "town": "Keauhou",
+      "kind": "mall",
+      "lat": 19.571372,
+      "lon": -155.961814,
+      "address": "78-6831 Aliʻi Dr, Kailua-Kona, HI 96740",
+      "website": "https://keauhoushoppingcenter.com/",
+      "hours": "Keauhou Farmers Market here Saturdays 8am to noon",
+      "sponsor": false,
+      "source": "https://www.openstreetmap.org/way/439439001",
+      "local": {
+        "name": "Keala",
+        "portrait": "shave-ice-kid.webp",
+        "lines": [
+          "Yay, more syrup!",
+          "Now everybody can get rainbow. Mahalo!",
+          "Here, Kudokens!"
+        ]
+      }
+    },
+    {
+      "id": "volcano-farmers-market",
+      "name": "Volcano Farmers Market",
+      "town": "Volcano",
+      "kind": "market",
+      "lat": 19.434211,
+      "lon": -155.230069,
+      "address": "Cooper Center, 19-4030 Wright Rd, Volcano, HI 96785",
+      "hours": "Sundays 6am to 10am",
+      "sponsor": false,
+      "packageHint": "a box of fresh-baked bread",
+      "source": "https://www.openstreetmap.org/node/5457818036",
+      "local": {
+        "name": "Aunty Lehua",
+        "portrait": "beekeeper.webp",
+        "lines": [
+          "Oh, my ʻōhiʻa honey jars!",
+          "Not one cracked, mahalo dear.",
+          "Kudokens for you."
+        ]
+      }
+    },
+    {
+      "id": "kilauea-lodge",
+      "name": "Kilauea Lodge Restaurant",
+      "town": "Volcano",
+      "kind": "restaurant",
+      "lat": 19.430972,
+      "lon": -155.231141,
+      "address": "19-3948 Old Volcano Rd, Volcano, HI 96785",
+      "website": "https://www.kilauealodge.com/restaurant/",
+      "hours": "Dinner daily 5pm to 8pm",
+      "sponsor": false,
+      "source": "https://www.openstreetmap.org/way/591402607",
+      "local": {
+        "name": "Chef Ikaika",
+        "portrait": "shrimp-cook.webp",
+        "lines": [
+          "Kitchen saved, brah!",
+          "Dinner service starts in ten. Mahalo!",
+          "Take these Kudokens."
+        ]
+      }
+    },
+    {
+      "id": "hilo-farmers-market",
+      "name": "Hilo Farmers Market",
+      "town": "Hilo",
+      "kind": "market",
+      "lat": 19.72333,
+      "lon": -155.08475,
+      "address": "Mamo St & Kamehameha Ave, Hilo",
+      "sponsor": false,
+      "packages": [
+        "a crate of apple bananas",
+        "a box of rambutan",
+        "orchid sprays for the flower stall"
+      ],
+      "local": {
+        "name": "Aunty Mele",
+        "portrait": "papaya-aunty.webp",
+        "lines": [
+          "Ho, just in time! The cruise ship crowd comes at ten.",
+          "Mahalo nui, you're the best.",
+          "Here, Kudokens for you, and take one papaya for the road!"
+        ]
+      },
+      "source": "https://hilofarmersmarket.com/ (Mamo St and Kamehameha Ave)"
+    },
+    {
+      "id": "volcano-house",
+      "name": "Volcano House",
+      "town": "Volcano",
+      "kind": "hotel",
+      "lat": 19.42833,
+      "lon": -155.25806,
+      "address": "1 Crater Rim Dr, Hawaiʻi Volcanoes National Park",
+      "sponsor": false,
+      "packages": [
+        "fresh bread for The Rim",
+        "a box of local jams",
+        "rain ponchos for the guests"
+      ],
+      "local": {
+        "name": "Malia",
+        "portrait": "glass-artist.webp",
+        "lines": [
+          "You flew in over the caldera? Brave!",
+          "The kitchen was waiting on this. Mahalo nui.",
+          "Here's a tip of Kudokens. Stay for the glow tonight."
+        ]
+      },
+      "source": "https://www.hawaiivolcanohouse.com/"
+    },
+    {
+      "id": "makuu-farmers-market",
+      "name": "Makuʻu Farmers Market",
+      "town": "Pāhoa",
+      "kind": "market",
+      "lat": 19.50551,
+      "lon": -154.95701,
+      "address": "Keaʻau-Pāhoa Rd (Hwy 130), Pāhoa",
+      "sponsor": false,
+      "packages": [
+        "a sack of fresh poi",
+        "a flat of lilikoʻi",
+        "a bundle of taro leaves"
+      ],
+      "local": {
+        "name": "Uncle Kimo",
+        "portrait": "taro-farmer.webp",
+        "lines": [
+          "Eh, the taro still warm from the ground!",
+          "Sunday market no can wait, mahalo for hustling.",
+          "Take some Kudokens, you earned um."
+        ]
+      },
+      "source": "https://travel.sygic.com/en/poi/maku-u-farmer-s-market-poi:39371",
+      "approx": true,
+      "note": "Close but not exact. Replace with a Google Maps pin and remove approx."
+    },
+    {
+      "id": "uncle-roberts-awa-club",
+      "name": "Uncle Robert's ʻAwa Club",
+      "town": "Kalapana",
+      "kind": "market",
+      "lat": 19.36098,
+      "lon": -154.97083,
+      "address": "12-5038 Kapoho Beach Rd, Kalapana",
+      "sponsor": false,
+      "packages": [
+        "a jug of fresh ʻawa",
+        "a box of night market leis",
+        "a cooler of coconut water"
+      ],
+      "local": {
+        "name": "Leilani",
+        "portrait": "ukulele-girl.webp",
+        "lines": [
+          "Shoots, right before the band starts!",
+          "Uncle going be stoked, mahalo plenty.",
+          "Here, some Kudokens for the road home."
+        ]
+      },
+      "source": "https://mapstr.com/place/5SByi5OvmQg (Apple Maps pin)"
+    },
+    {
+      "id": "suisan-fish-market",
+      "name": "Suisan Fish Market",
+      "town": "Hilo",
+      "kind": "market",
+      "lat": 19.724,
+      "lon": -155.07024,
+      "address": "93 Lihiwai St, Hilo",
+      "sponsor": false,
+      "packages": [
+        "a cooler of fresh ahi",
+        "a tub of shoyu poke",
+        "a bag of ice for the fish case"
+      ],
+      "local": {
+        "name": "Uncle Kenji",
+        "portrait": "fisherman.webp",
+        "lines": [
+          "Ho, still cold! You fly fast, brah.",
+          "Poke counter was almost empty, mahalo.",
+          "Kudokens for you, no be shy."
+        ]
+      },
+      "source": "https://maps.apple.com/place?place-id=I44136735F4A837BB"
+    },
+    {
+      "id": "kens-house-of-pancakes",
+      "name": "Ken's House of Pancakes",
+      "town": "Hilo",
+      "kind": "restaurant",
+      "lat": 19.72234,
+      "lon": -155.06475,
+      "address": "1730 Kamehameha Ave, Hilo",
+      "sponsor": false,
+      "packages": [
+        "a crate of macadamia nut syrup",
+        "a box of fresh eggs",
+        "a sack of pancake flour"
+      ],
+      "local": {
+        "name": "Uncle Ray",
+        "portrait": "baker.webp",
+        "lines": [
+          "Breakfast rush saved! Mahalo, sweetheart.",
+          "The griddle stay hot, come back hungry.",
+          "Take these Kudokens, extra syrup on the side."
+        ]
+      },
+      "source": "http://www.latlong.net/poi/ken-s-house-of-pancakes-330177"
+    },
+    {
+      "id": "hana-hou-restaurant",
+      "name": "Hana Hou Restaurant",
+      "town": "Nāʻālehu",
+      "kind": "restaurant",
+      "lat": 19.05999,
+      "lon": -155.5867,
+      "address": "Nāʻālehu Shopping Center, Hwy 11",
+      "sponsor": false,
+      "packages": [
+        "a pan of malasadas",
+        "a tray of fresh laulau",
+        "a box of Kaʻū oranges"
+      ],
+      "local": {
+        "name": "Uncle Moku",
+        "portrait": "pig-cook.webp",
+        "lines": [
+          "Hana hou! You came right back, eh?",
+          "Southernmost grinds say mahalo.",
+          "Couple Kudokens for the long ride north."
+        ]
+      },
+      "source": "https://mapcarta.com/W536043556 (Nāʻālehu Shopping Center, OSM)"
+    },
+    {
+      "id": "bamboo-restaurant",
+      "name": "Bamboo Restaurant",
+      "town": "Hāwī",
+      "kind": "restaurant",
+      "lat": 20.23818,
+      "lon": -155.83131,
+      "address": "55-3415 Akoni Pule Hwy, Hāwī",
+      "sponsor": false,
+      "packages": [
+        "a crate of passion fruit",
+        "a basket of Kohala greens",
+        "a case of island ginger"
+      ],
+      "local": {
+        "name": "Makana",
+        "portrait": "paniolo.webp",
+        "lines": [
+          "Way up north and you still on time!",
+          "Kohala wind brought you in good. Mahalo.",
+          "Kudokens, fresh from the till."
+        ]
+      },
+      "source": "https://maps.roadtrippers.com/places/14064987"
+    },
+    {
+      "id": "royal-kona-resort",
+      "name": "Royal Kona Resort",
+      "town": "Kailua-Kona",
+      "kind": "hotel",
+      "lat": 19.63255,
+      "lon": -155.9897,
+      "address": "75-5852 Aliʻi Dr, Kailua-Kona",
+      "sponsor": false,
+      "packages": [
+        "a stack of fresh beach towels",
+        "a box of luau leis",
+        "a case of Kona coffee"
+      ],
+      "local": {
+        "name": "Kaila",
+        "portrait": "surfer.webp",
+        "lines": [
+          "Right on time for sunset, braddah.",
+          "Guests going love this, mahalo nui.",
+          "Kudokens, cuz you shred the sky."
+        ]
+      },
+      "source": "https://www.royalkona.com/ (schema geo)"
+    },
+    {
+      "id": "king-kamehamehas-kona-beach-hotel",
+      "name": "King Kamehameha's Kona Beach Hotel",
+      "town": "Kailua-Kona",
+      "kind": "hotel",
+      "lat": 19.64096,
+      "lon": -155.99752,
+      "address": "75-5660 Palani Rd, Kailua-Kona",
+      "sponsor": false,
+      "packages": [
+        "a box of snorkel masks",
+        "a crate of pineapples for the luau",
+        "a bundle of ti leaves"
+      ],
+      "local": {
+        "name": "Nalu",
+        "portrait": "snorkel-girl.webp",
+        "lines": [
+          "Perfect, the bay stay calm today!",
+          "Mahalo for flying it straight to the beach.",
+          "Here, Kudokens, go cool off after."
+        ]
+      },
+      "source": "https://konabeachresort.com/ (Google Maps pin)"
+    },
+    {
+      "id": "hilton-waikoloa-village",
+      "name": "Hilton Waikoloa Village",
+      "town": "Waikōloa",
+      "kind": "hotel",
+      "lat": 19.92353,
+      "lon": -155.88725,
+      "address": "69-425 Waikoloa Beach Dr, Waikōloa",
+      "sponsor": false,
+      "packages": [
+        "a crate of canoe paddles",
+        "a box of lagoon fish food",
+        "a cooler of fresh fruit"
+      ],
+      "local": {
+        "name": "Keoni",
+        "portrait": "paddler.webp",
+        "lines": [
+          "Ho, made it before the boats leave!",
+          "This place so big, mahalo for finding me.",
+          "Kudokens for you, paddle hard."
+        ]
+      },
+      "source": "https://www.waymarking.com/waymarks/WM6Q8A_Hilton_Waikoloa_Village_Waikoloa_Hawaii"
+    },
+    {
+      "id": "mauna-lani",
+      "name": "Mauna Lani",
+      "town": "Kohala Coast",
+      "kind": "hotel",
+      "lat": 19.9431,
+      "lon": -155.8579,
+      "address": "68-1400 Mauna Lani Dr, Kohala Coast",
+      "sponsor": false,
+      "packages": [
+        "a box of orchid leis",
+        "a case of fresh coconuts",
+        "a crate of Waimea strawberries"
+      ],
+      "local": {
+        "name": "Aunty Pua",
+        "portrait": "orchid-aunty.webp",
+        "lines": [
+          "Oh, these orchids still smiling!",
+          "You have such good timing, mahalo.",
+          "Take some Kudokens, darling."
+        ]
+      },
+      "source": "https://mapcarta.com/25347132"
+    },
+    {
+      "id": "mauna-kea-beach-hotel",
+      "name": "Mauna Kea Beach Hotel",
+      "town": "Kohala Coast",
+      "kind": "hotel",
+      "lat": 20.00542,
+      "lon": -155.82373,
+      "address": "62-100 Mauna Kea Beach Dr, Kohala Coast",
+      "sponsor": false,
+      "packages": [
+        "a cooler of fresh mahi",
+        "a tackle box for the charter",
+        "a crate of limes"
+      ],
+      "local": {
+        "name": "Captain Ben",
+        "portrait": "fishing-captain.webp",
+        "lines": [
+          "Aye, the charter can leave now!",
+          "Smooth landing on Kaunaʻoa. Mahalo.",
+          "Kudokens, from one captain to another."
+        ]
+      },
+      "source": "https://en.wikipedia.org/wiki/Mauna_Kea_Beach_Hotel"
+    },
+    {
+      "id": "four-seasons-resort-hualalai",
+      "name": "Four Seasons Resort Hualālai",
+      "town": "Kaʻūpūlehu",
+      "kind": "hotel",
+      "lat": 19.8298,
+      "lon": -155.9818,
+      "address": "72-100 Kaʻūpūlehu Dr, Kailua-Kona",
+      "sponsor": false,
+      "packages": [
+        "a box of reef-safe sunscreen",
+        "a crate of Kona lobster",
+        "a case of lilikoʻi juice"
+      ],
+      "local": {
+        "name": "Hiʻilani",
+        "portrait": "turtle-volunteer.webp",
+        "lines": [
+          "Easy over the honu, yeah? Mahalo!",
+          "The keiki program needed this today.",
+          "Kudokens for you, protect the reef."
+        ]
+      },
+      "source": "https://mapcarta.com/28524122 (210 m south of the fire station)",
+      "approx": true,
+      "note": "Close but not exact. Replace with a Google Maps pin and remove approx."
+    }
+  ]
+}
