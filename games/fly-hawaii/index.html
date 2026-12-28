@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06121f" />
+  <title>Fly Hawaii</title>
+  <meta name="description" content="Fly a UFO around the Big Island of Hawaii, deliver packages for local businesses and earn Kudoken (KDU)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/art/favicon-48.png" type="image/png" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Fly Hawaiʻi" />
+  <meta property="og:title" content="Fly Hawaiʻi" />
+  <meta property="og:description" content="Fly a saucer over the real Big Island, deliver for local businesses and earn Kudoken" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://flyhawaii.space/art/title-cover.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" as="image" href="/art/title-cover.webp" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="g-view-in" viewBox="0 0 24 24"><path d="M2 12 12 5l10 7-10 7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter"/><path d="M12 9l3 3-3 3-3-3Z" fill="currentColor"/></symbol>
+      <symbol id="g-view-out" viewBox="0 0 24 24"><path d="M7 6 2 12l5 6M17 6l5 6-5 6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5 16.5 12 12 16.5 7.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.6l1.4 1.4-1.4 1.4-1.4-1.4Z" fill="currentColor"/></symbol>
+      <symbol id="g-pause" viewBox="0 0 24 24"><path d="M8 4h4.5L9 20H4.5ZM16 4h4.5L17 20h-4.5Z" fill="currentColor"/></symbol>
+      <symbol id="g-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9 4-9Z" fill="currentColor"/></symbol>
+      <symbol id="g-prev" viewBox="0 0 24 24"><path d="M12 5 5 12l7 7M19 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 4v16" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="g-next" viewBox="0 0 24 24"><path d="M12 5l7 7-7 7M5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 4v16" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="g-up" viewBox="0 0 24 24"><path d="M4 13 12 5l8 8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 19l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="g-down" viewBox="0 0 24 24"><path d="M4 11l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="g-boost" viewBox="0 0 24 24"><path d="M14 2 5 13.5h6L9 22l10-12h-6Z" fill="currentColor"/></symbol>
+      <symbol id="g-sound" viewBox="0 0 24 24"><path d="M2 12h3l2-5 3 10 3-14 3 15 2-6 2 0h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/></symbol>
+      <symbol id="g-find" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z" fill="currentColor"/></symbol>
+      <symbol id="g-alt" viewBox="0 0 24 24"><path d="M12 3v14M6 9l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21h16" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="g-speed" viewBox="0 0 24 24"><path d="M3 17 9 7M9 17l6-10M15 17l6-10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21h20" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="g-kdu" viewBox="0 0 24 24"><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7Z" fill="currentColor" opacity=".9"/><path d="M12 6v12M12 12 7.5 8.5M12 12l4.5-3.5M8 15.5h8" fill="none" stroke="#03243f" stroke-width="1.9"/></symbol>
+      <symbol id="g-sun" viewBox="0 0 24 24"><path d="M12 7.5 15.9 9.75v4.5L12 16.5 8.1 14.25v-4.5Z" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M2.9 6.75l2.6 1.5M18.5 15.75l2.6 1.5M2.9 17.25l2.6-1.5M18.5 8.25l2.6-1.5" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="g-missile" viewBox="0 0 24 24"><path d="M12 1.5 14.6 7v8.5L12 18l-2.6-2.5V7Z" fill="currentColor"/><path d="M9.4 12 6 16.5v2l3.4-1.6M14.6 12 18 16.5v2l-3.4-1.6M10.5 19.5 12 23l1.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="g-fire" viewBox="0 0 24 24"><path d="M12 2 15 9 12 7.5 9 9Z" fill="currentColor"/><path d="M12 9.5 16.5 12 12 22 7.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 13.5 13.6 15 12 18 10.4 15Z" fill="currentColor"/></symbol>
+      <symbol id="g-scene" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6v8M9 11l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 17.5h8" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="g-arrow" viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5Z" fill="currentColor"/></symbol>
+      <symbol id="g-reroll" viewBox="0 0 24 24"><path d="M4 9l4-5h9l3 4M20 15l-4 5H7l-3-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="bevel"/><path d="M21 3v6h-6zM3 21v-6h6z" fill="currentColor"/></symbol>
+      <symbol id="g-heart" viewBox="0 0 24 24"><path d="M12 21 2.5 11.2 7 4h10l4.5 7.2Z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden" data-cam="chase">
+    <div id="cockpitFx" aria-hidden="true"></div>
+    <div id="domeFx" aria-hidden="true">
+      <div class="dome-glass"></div>
+      <svg class="dome-ribs dome-ribs-l" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M99.5 0C101 38 101 66 99.5 100"/><path d="M58 100C62 62 76 28 94 0"/><path d="M0 74C30 56 58 26 78 0"/><path d="M0 40C22 30 40 14 52 0"/></svg>
+      <svg class="dome-ribs dome-ribs-r" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0.5 0C-1 38 -1 66 0.5 100"/><path d="M42 100C38 62 24 28 6 0"/><path d="M100 74C70 56 42 26 22 0"/><path d="M100 40C78 30 60 14 48 0"/></svg>
+      <div id="domeLights" data-tone="idle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="dash" aria-hidden="true">
+      <div class="dash-face">
+        <div class="dash-row dash-row-top">
+          <div class="dash-slot" data-slot="tokens"></div>
+          <div class="dash-slot" data-slot="found"></div>
+          <div class="dash-slot dash-gauges" data-slot="alt"></div>
+          <div class="dash-slot dash-map" data-slot="minimap"><canvas id="minimap" width="160" height="160"></canvas></div>
+        </div>
+        <div class="dash-row dash-row-main">
+          <div class="dash-slot dash-mission" data-slot="mission"></div>
+          <div class="dash-slot dash-cd" data-slot="cd"></div>
+        </div>
+      </div>
+    </div>
+    <div id="tokens"><img class="kdu-mark hud" src="/art/products/kdu-64.webp" width="28" height="28" alt=""><span id="tokenCount">0</span><span class="unit">KDU</span></div>
+    <div id="mission">
+      <div id="missionStep">Loading mission</div>
+      <div id="missionTarget"></div>
+      <div id="missionMeta"><span id="arrow"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-arrow"></use></svg></span><span id="dist"></span><span id="cargo"></span></div>
+      <div id="missionHint">Fly to the amber beacon</div>
+    </div>
+    <div id="alt" class="gauges" aria-label="Altitude and speed">
+      <div class="gauge" title="Altitude"><svg class="glyph gauge-label" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-alt"></use></svg><span class="gauge-val" id="altVal">0</span><span class="gauge-unit">m</span><span class="gauge-bar" aria-hidden="true"></span></div>
+      <div class="gauge" title="Speed"><svg class="glyph gauge-label" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-speed"></use></svg><span class="gauge-val" id="spdVal">0</span><span class="gauge-unit">mph</span><span class="gauge-bar" aria-hidden="true"></span></div>
+    </div>
+    <div id="found" title="Attractions discovered" aria-label="Attractions discovered"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-find"></use></svg><b id="foundCount">0/15</b></div>
+    <div id="beam"><div id="beamFill"></div></div>
+    <div id="toast" role="status"></div>
+    <div id="ringPops" aria-hidden="true"></div>
+    <div id="deliveryReward" role="status" aria-live="polite"></div>
+    <div id="discover" aria-live="polite"></div>
+    <div id="cdPlayer" class="cd-player" aria-label="ShockBot sound crystal" hidden>
+      <button type="button" class="cd-disc" id="cdDisc" aria-label="Open sound crystal" aria-expanded="false" title="ShockBot"><span class="crystal" aria-hidden="true"><i class="facet a"></i><i class="facet b"></i><i class="core"></i></span></button>
+      <canvas id="cdWave" class="cd-wave" width="192" height="48" aria-hidden="true"></canvas>
+      <div class="cd-controls">
+        <button type="button" id="cdPrev" class="cd-btn" aria-label="Previous track" title="Previous track"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-prev"></use></svg></button>
+        <button type="button" id="cdPlay" class="cd-btn cd-play" aria-label="Play music" title="Play music" aria-pressed="false"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-play"></use></svg></button>
+        <button type="button" id="cdNext" class="cd-btn" aria-label="Next track" title="Next track"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-next"></use></svg></button>
+      </div>
+      <div class="cd-meta">
+        <div id="cdTitle" class="cd-title sr-only">ShockBot</div>
+        <div id="cdPips" class="cd-pips" aria-hidden="true"></div>
+        <label class="cd-vol" for="cdVol"><span id="cdVolLabel" class="sr-only">Music 40%</span>
+          <input id="cdVol" type="range" min="0" max="100" value="40" step="1" aria-label="Music volume" />
+        </label>
+      </div>
+    </div>
+    <div id="cineBars" aria-hidden="true"><i class="bar top"></i><i class="bar bottom"></i></div>
+    <div id="clipFx" class="clip-fx" hidden>
+      <div class="clip-frame" role="region" aria-label="Cutaway message from the island">
+        <video id="clipVideo" playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video>
+        <i class="clip-scan" aria-hidden="true"></i>
+        <div class="clip-head" aria-hidden="true"><i class="clip-sig"><b></b><b></b><b></b><b></b></i><svg class="glyph" viewBox="0 0 24 24"><use href="#g-kdu"></use></svg></div>
+        <button type="button" id="clipSound" class="clip-sound" hidden aria-label="Turn on sound" title="Sound"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-sound"></use></svg></button>
+      </div>
+    </div>
+    <div id="coinFx" aria-hidden="true"></div>
+    <button type="button" id="skipBtn" aria-label="Skip arrival scene" title="Skip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-next"></use></svg></button>
+    <div id="hudRail">
+      <button id="camBtn" class="small-btn cam-btn" aria-label="Toggle camera" aria-pressed="false" title="Cockpit camera"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-view-in"></use></svg></button>
+      <button id="pauseBtn" class="small-btn" aria-label="Pause" title="Pause"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-pause"></use></svg></button>
+      <img id="pilotBadge" src="/pilots/drone-badge.webp" alt="" width="44" height="44" />
+    </div>
+  </div>
+
+  <div id="keyHints" class="hidden" aria-hidden="true">
+    <span class="kh"><span class="kh-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>fly</span>
+    <span class="kh"><span class="kh-keys"><kbd>Space</kbd></span>climb</span>
+    <span class="kh"><span class="kh-keys"><kbd>Q</kbd></span>descend</span>
+    <span class="kh"><span class="kh-keys"><kbd>Shift</kbd></span>boost</span>
+    <span class="kh kh-mode kh-deliver">hover low in a beacon</span>
+    <span class="kh kh-mode kh-defend"><span class="kh-keys"><kbd>X</kbd></span>fire</span>
+    <span class="kh"><span class="kh-keys"><kbd>C</kbd></span>view</span>
+    <span class="kh"><span class="kh-keys"><kbd>P</kbd></span>pause</span>
+    <span class="kh kh-dim"><span class="kh-keys"><kbd>H</kbd></span>hide</span>
+  </div>
+  <div id="touch" class="hidden">
+    <div id="stickZone"><div id="stick"><i class="stick-cross" aria-hidden="true"></i><div id="knob"></div></div></div>
+    <div id="touchBtns">
+      <button class="tbtn" id="btnUp" aria-label="Climb" title="Climb"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-up"></use></svg></button>
+      <button class="tbtn" id="btnBoost" aria-label="Boost" title="Boost"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-boost"></use></svg></button>
+      <button class="tbtn tfire" id="btnFire" aria-label="Fire" title="Fire"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-fire"></use></svg><svg class="glyph armed-glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-missile"></use></svg></button>
+      <button class="tbtn" id="btnDown" aria-label="Descend" title="Descend"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-down"></use></svg></button>
+    </div>
+  </div>
+
+  <div id="splash" role="button" tabindex="0" aria-label="Fly Hawaiʻi, tap to continue">
+    <div class="splash-bg" aria-hidden="true"></div>
+    <img src="/art/title-cover.webp" alt="Fly Hawaiʻi starring Mystery Drone Pilot, guest starring Ipo and Monkey Jockey, a Kudoken game" />
+    <svg class="splash-go glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".6"/></svg>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1 class="title-art"><img src="/art/title-logo.webp" alt="Fly Hawaiʻi" width="414" height="184" /></h1>
+      <p class="lead">Pilot a delivery saucer over the real Big Island. Pick up packages from local shops, drop them across the island and stack up electric blue Kudoken</p>
+      <div class="mode-row" role="group" aria-label="Game mode">
+        <button type="button" class="mode-btn" data-mode="deliver" aria-pressed="true"><img src="/art/mode-deliver.webp" alt="" width="360" height="360" loading="lazy" /><span>Deliveries</span></button>
+        <button type="button" class="mode-btn" data-mode="tt" aria-pressed="false"><img src="/art/mode-tt.webp" alt="" width="360" height="360" loading="lazy" /><span>Time trial</span></button>
+        <button type="button" class="mode-btn" data-mode="defend" aria-pressed="false"><img src="/art/mode-defend.webp" alt="" width="360" height="360" loading="lazy" /><span>Defend the island</span></button>
+      </div>
+      <button id="startBtn" class="metal-btn copper">Start flying</button>
+      <div id="loading">Loading Big Island terrain</div>
+      <div class="controls">
+        <div><b>Keyboard</b> W / S or arrows to fly, A / D to turn, Space to climb, Q / F to descend, Shift to boost, C to switch camera, T for time of day, any key or tap skips arrival scenes, M for music, , / . for previous and next track</div>
+        <div><b>Touch</b> put your left thumb down anywhere on the left side and slide to fly and turn, right glyph pads to climb, descend and boost</div>
+        <div><b>Deliver</b> hover low inside a beacon to beam packages up or down</div>
+        <div><b>Time trial</b> a lap of the whole island, touching hex gates just off the coast, starting off Hilo Bay. Beat your best and race your ghost</div>
+        <div><b>Defend the island</b> mantis alien craft raid a town each wave. X or click (or the fire glyph) to shoot, your shots lock on to craft ahead of you</div>
+      </div>
+      <p class="fine">Pickup and drop-off places are real Big Island businesses. Pilot and local portraits are original art made for Fly Hawaii. Map at true scale (1 unit = 100 m).<br />
+        Copernicus DEM &copy; DLR/Airbus, provided under COPERNICUS by the EU and ESA.<br />
+        Contains modified Copernicus Sentinel data 2025-2026.<br />
+        Rivers, streams and place data &copy; OpenStreetMap contributors (ODbL). Bathymetry: AWS Terrain Tiles (NOAA, SRTM, USGS).<br />
+        FlashTown aerial photo: USGS, USDA, The National Map: Orthoimagery (NAIP Plus, public domain).<br />
+        Attraction photos from Wikimedia Commons, credited on each sign and in <a href="/photos/CREDITS.md" target="_blank" rel="noopener">photo credits</a></p>
+    </div>
+  </div>
+
+  <div id="select" class="overlay hidden">
+    <div class="panel sel-panel">
+      <h2>Choose your pilot</h2>
+      <div id="pilotGrid" role="group" aria-label="Pilots"></div>
+      <canvas id="shipPreview" aria-label="Ship preview"></canvas>
+      <div id="selName"></div>
+      <div id="selBlurb"></div>
+      <ul id="selFeel"></ul>
+      <button id="selGo" class="metal-btn copper">Fly</button>
+      <button id="selBack" class="metal-btn pewter slim">Back</button>
+    </div>
+  </div>
+
+  <div id="jobBoard" class="hidden" role="dialog" aria-modal="false" aria-labelledby="jbTitle">
+    <div class="jb-panel">
+      <div class="jb-head">
+        <h2 id="jbTitle">Pick your next job</h2>
+        <button id="jbReroll" class="jb-reroll" aria-label="New offers" title="New offers (R)"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-reroll"></use></svg><span id="jbCool" class="jb-cool"></span></button>
+      </div>
+      <div id="jbCards" class="jb-cards"></div>
+      <button id="jbHome" class="jb-home hidden" type="button">Fly to FlashTown</button>
+    </div>
+  </div>
+
+  <div id="greeter" class="hidden" role="dialog" aria-modal="true" aria-labelledby="grName">
+    <div class="gr-panel">
+      <img id="grPortrait" alt="">
+      <div class="gr-copy">
+        <p id="grTier"></p>
+        <h2 id="grName"></h2>
+        <p id="grLine"></p>
+      </div>
+      <p class="gr-hint">Tap to continue</p>
+    </div>
+  </div>
+
+  <div id="shiftSummary" class="hidden" role="dialog" aria-modal="true" aria-labelledby="ssTitle">
+    <div class="ss-panel">
+      <img class="ss-art" src="/art/shift-home.webp" alt="Mystery Drone back at the farm at sunset with crates of fruit, Ipo and Monkey Jockey parked nearby" width="500" height="477" loading="lazy" />
+      <h2 id="ssTitle">Shift complete</h2>
+      <ul id="ssStats" class="ss-stats"></ul>
+      <p id="ssPay" class="ss-pay"></p>
+      <button id="ssNew" class="metal-btn copper">New shift</button>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <div class="engine-row">
+        <button id="soundBtn" class="glyph-toggle" aria-pressed="true" aria-label="Engine sound on" title="Engine sound"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-sound"></use></svg></button>
+        <label id="volumeRow" class="volume-row" for="volumeSlider"><span id="volumeLabel">Volume 55%</span>
+          <input id="volumeSlider" type="range" min="0" max="100" value="55" step="1" aria-label="Master volume" />
+        </label>
+      </div>
+      <div class="engine-row cut-row">
+        <button id="cutBtn" class="glyph-toggle" aria-pressed="true" aria-label="Arrival scenes on" title="Arrival scenes"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-scene"></use></svg></button>
+        <span id="cutLabel" class="cut-label">Arrival scenes on</span>
+      </div>
+      <div class="engine-row cut-row">
+        <button id="timeBtn" class="glyph-toggle" aria-label="Time of day: live Hawaiʻi time" title="Time of day (T)"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-sun"></use></svg></button>
+        <span id="timeLabel" class="cut-label">Live Hawaiʻi time</span>
+      </div>
+      <p class="fine music-note">ShockBot music plays from the sound crystal (M)</p>
+      <button id="resumeBtn" class="metal-btn copper">Resume</button>
+      <button id="newJobBtn" class="metal-btn pewter">Skip this job</button>
+      <button id="changePilotBtn" class="metal-btn pewter">Change pilot</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+  <div id="lockRet" aria-hidden="true">
+    <svg viewBox="-60 -60 120 120">
+      <polygon class="lr-hex" points="0,-44 38,-22 38,22 0,44 -38,22 -38,-22"/>
+      <polygon class="lr-fill" pathLength="100" points="0,-44 38,-22 38,22 0,44 -38,22 -38,-22"/>
+      <g class="lr-br"><path d="M-30 -52h-22v22"/><path d="M30 -52h22v22"/><path d="M-30 52h-22v-22"/><path d="M30 52h22v-22"/></g>
+      <g class="lr-msl"><use href="#g-missile" x="-10" y="-10" width="20" height="20"/></g>
+    </svg>
+  </div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "flyhawaii",
+  "version": "1.0.0",
+  "description": "Fly a UFO over a true-scale Big Island of Hawaii and run deliveries for KDU",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "bake": "node scripts/bake-terrain.mjs && node scripts/bake-water.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "sharp": "^0.35.5",
+    "vite": "^8.3.5"
+  },
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  }
+}
